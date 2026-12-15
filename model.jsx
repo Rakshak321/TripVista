@@ -102,9 +102,43 @@ const rows = (a) => a.map((name, i) => ({ name, id: i ? "admin" : "demo" })),
   };
 const AuthContext = createContext(),
   useApp = () => useContext(AuthContext);
+
+// An interrupted browser write or a truncated search link should not prevent
+// the rest of the app from rendering.
+function parseJSON(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+export function readSaved(key, storage = localStorage) {
+  return parseJSON(storage.getItem("tv." + key));
+}
+
+export function readSearch(search) {
+  const raw = new URLSearchParams(search).get("q");
+  if (!raw) return fresh();
+  const query = parseJSON(raw);
+  const k = query?.k;
+  if (!Number.isInteger(k) || k < 0 || k >= data.inventory.length) return null;
+  const q = { ...fresh(k), ...query };
+  if (
+    ![q.from, q.to, q.start, q.end].every((v) => typeof v === "string") ||
+    !Array.isArray(q.seats) ||
+    !Array.isArray(q.legs) ||
+    !q.legs.every((leg) => leg && typeof leg === "object")
+  )
+    return null;
+  return q;
+}
+
 function saved(key, initial, storage = localStorage) {
   let [v, set] = useState(
-    () => JSON.parse(storage.getItem("tv." + key) ?? "null") ?? initial,
+    () =>
+      readSaved(key, storage) ??
+      (typeof initial === "function" ? initial() : initial),
   );
   useEffect(() => {
     storage.setItem("tv." + key, JSON.stringify(v));

@@ -76,6 +76,8 @@ async function flows() {
   assert.equal(await sound.getAttribute("aria-pressed"), "true");
   await sound.click();
   await p.locator(".postcard .save").first().click();
+  await p.waitForURL("**/login");
+  await click("Demo Login");
   await p.locator(".open-card").first().click();
   await p.locator(".panorama").waitFor();
   await p.getByLabel("Next view").click();
@@ -108,6 +110,10 @@ async function flows() {
   await p.locator(".cabin .grid button").first().click();
   await click("Add to Cart");
   console.log("search, filters and upper deck passed");
+  p.once("dialog", (dialog) => dialog.accept());
+  await p.locator("header .login").click();
+  await click("Logout");
+  await p.locator(".engine").waitFor();
   await p.locator("header .login").click();
   await click("Create Account");
   const values = {

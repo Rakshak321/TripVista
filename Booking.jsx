@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { cats, plus, useApp, img, count, trip, sum } from "./model.jsx";
 import { Select } from "./Controls.jsx";
-import { Auth } from "./Profile.jsx";
 import {
   JourneySteps,
   BoardingPass,
@@ -17,7 +16,7 @@ import Film from "./src/cinematic/environments/Film";
 import { films } from "./src/config/cinematicScenes";
 import { AnimatePresence } from "framer-motion";
 function Summary({ checkout = false }) {
-  let { cart, money, coupon, K, nav, db, user, M } = useApp(),
+  let { cart, money, coupon, K, nav, db } = useApp(),
     [code, T] = useState(coupon),
     s = sum(cart, db, coupon);
   return (
@@ -62,10 +61,7 @@ function Summary({ checkout = false }) {
       ))}
       {!checkout && (
         <>
-          <button
-            className="primary"
-            onClick={() => (user ? nav("/checkout") : M(<Auth />))}
-          >
+          <button className="primary" onClick={() => nav("/checkout")}>
             Proceed to Checkout
           </button>
           <Link to="/">Continue exploring</Link>
@@ -75,7 +71,7 @@ function Summary({ checkout = false }) {
   );
 }
 function Basket({ wishlist }) {
-  let { wish, W, cart, C, add, toggle, money, go } = useApp(),
+  let { wish, W, cart, C, add, toggle, money, go, user } = useApp(),
     [removed, undo] = useState(null),
     items = wishlist ? wish : cart,
     remove = (p) => (wishlist ? W : C)(items.filter((x) => x.id !== p.id));
@@ -143,7 +139,10 @@ function Basket({ wishlist }) {
                           if (p.start < plus(0))
                             return toast.error("Update dates first");
                           add(p);
-                        } else if (!wish.some((x) => x.id === p.id)) toggle(p);
+                        } else if (!wish.some((x) => x.id === p.id)) {
+                          toggle(p);
+                          if (!user) return;
+                        }
                         remove(p);
                       }}
                     >
@@ -181,7 +180,6 @@ function Checkout() {
     steps = ["Review", "Travellers", "Contact", "Payment", "Confirmation"],
     total = sum(cart, db, coupon).Total,
     lock = useRef(false);
-  if (!user) return <Auth />;
   if (!cart.length) return <Basket />;
   function submit(d) {
     if (cart.some((p) => p.start < plus(0)))

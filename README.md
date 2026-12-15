@@ -6,16 +6,25 @@ Frontend travel simulator built with Vite, React and Tailwind. Use Node 22.12+ o
 
 - Search for a Delhi to Mumbai flight. Select a fare, book and test TRAVEL10, WELCOME500 or SUMMER15 in the cart.
 - Use Login / Create Account and choose Demo Login. Enter fictional traveller and contact data. Select Simulate payment failure, then retry. Download a receipt and open My Trips.
-- Choose Demo Admin from the login form for the admin dashboard. Charts use local bookings, so make a reservation before opening the dashboard to see booking trends. Changes are scoped to this browser.
+- Choose Demo Admin to test the dashboard. Charts use bookings from that session. Catalogue changes are scoped to this browser.
+- Select List Your Property, then create an account. Enter a mobile number including its country code, a nightly rate in INR, area in square feet and one to six JPG, PNG or WebP photos (up to 5 MB each). Use zero bedrooms for a studio. Reopen submitted listings from My Properties.
 - With the development server running, run `npm test`. Playwright uses installed Chrome on Windows or /usr/bin/chromium on Linux. Set CHROME for a custom executable. Override the target with the URL environment variable.
 
 ## Data and integration
 
 - model.jsx contains pricing, date helpers, initial records and persistence. data.json supplies inventory templates. Routes, photos, times, hotels, reviews, seat maps and fares are illustrative. Rates and weather use ExchangeRate-API and Open-Meteo. Maps use OpenStreetMap tiles. Live features need network access. Images are bundled from images.unsplash.com.
-- api.js supports an optional VITE_CATALOG_URL for a read-only catalogue. The endpoint should return a JSON object keyed by the eight service labels in model.jsx. Each value should be an array of records with name and positive INR price, or a DRF paginated object with results. Enable CORS for the frontend origin. A saved tv.db takes precedence over the initial catalogue. Test with a fresh browser profile.
-- Browser storage uses the tv. prefix. User profiles, traveller names and demographics, bookings, queries, reviews and dashboard edits can persist. Cart and wishlist are browser-wide. Only enter fictional data. Clear site storage to reset the demo.
-- Passwords, OTPs and bank credentials are never persisted. Authentication, resets, permissions, cancellations and payments are simulations. Django integration would require authenticated accounts, server-side permission checks, inventory validation, order and payment handling and persistent storage.
+- api.js supports an optional VITE_CATALOG_URL for a read-only catalogue. The endpoint should return a JSON object keyed by the eight service labels in model.jsx. Each value should be an array of records with name and positive INR price, or a DRF paginated object with results. Enable CORS for the frontend origin. A saved tv.catalog takes precedence over the initial catalogue. Test with a fresh browser profile.
 - Hindi currently changes the main heading and search button. Visa guidance is a generic checklist with official links. Map markers indicate approximate destination centres. Inventory templates are reused across destinations and service combinations.
+
+## Accounts and private data
+
+- Browse and plan trips as a guest. Signing in carries the guest cart and itinerary over to the account. Account pages, wishlist saves, checkout, receipts, support requests and listings return visitors to their intended destination after login or signup. The admin dashboard also checks the demo role.
+- Use HTTPS, localhost or the offline file in Chrome or Edge. The app needs Web Crypto and IndexedDB. Accounts exist only in this browser on this site. Save the recovery code from Account Settings before signing out. There is no email or SMS service.
+- To enable Google sign-in, register a Firebase web app, enable Google under Authentication > Sign-in method, and add `localhost` plus your production domain under Authorized domains. Copy `.env.example` to `.env` and set the Firebase web app API key, auth domain, project ID and app ID. Run on localhost or HTTPS (Google popup sign-in does not work from `file://`). Google verifies the email; the separate local encryption password unlocks browser-only account data. Never commit `.env`.
+- src/useTravelData.js supplies the existing React context, including account-specific tables. src/accountStore.js stores encrypted profiles and separate encrypted listings with resized photos in IndexedDB. A password-derived key or the recovery code unlocks a random account key. Remember me saves session access in local storage until logout. Otherwise access lasts for the browser tab. Sign out before sharing the device. Demo Login and Demo Admin start isolated, temporary sessions.
+- Older demo profiles had no verified credentials. The app reuses the public catalogue from tv.db but ignores legacy sign-ins and private records. They remain in the old browser storage. Create a new account for private features. Clearing site data removes all local accounts, listings and legacy records.
+- Keep using fictional data. This simulator has no server-side authentication, authorization or listing service. Listings stay private to the submitting account and never enter public inventory. Cancellations and payments are simulated.
+- After building, run `npm run test:property` for login redirects, form validation, uploads, recovery and account isolation in Chrome.
 
 ## Open locally
 Extract the ZIP and double-click TripVista.html in Chrome or Edge. The demo uses hash routing and browser storage. Live weather, maps and rates need internet. Run npm run package with Python 3 installed to regenerate both downloads on Windows or Linux. The offline HTML contains photography and local animations. Streamed video layers are omitted to keep it portable.
@@ -30,7 +39,7 @@ Auto considers data saving, reduced motion, device capacity, viewport and measur
 
 - Hover over or focus a city in the search suggestions to see a preview. Select a globe marker or a country in Beyond borders to compare holiday packages.
 - Open the compass button on desktop or Plan in the phone navigation. Find ideas lists curated suggestions by interest. Add stops here, on a destination card, or from the globe. In My route, choose your starting point and date, then drag the grips or use the arrows to reorder destinations. The flight search uses your stay lengths to calculate travel dates.
-- The itinerary and lighting choices are saved in this browser and shared across demo profiles. Experience settings lets you choose Day or Night. Auto uses Day from 6 am until 6 pm in the device's local time.
+- The itinerary is saved in the guest tab or the signed-in account. Lighting preferences are shared in this browser. Experience settings lets you choose Day or Night. Auto uses Day from 6 am until 6 pm in the device's local time.
 - After packaging, run npm run test:interactive for planner, globe, date, search and lighting checks in Chrome.
 
 ## Implementation

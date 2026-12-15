@@ -5,8 +5,11 @@ import {
   Routes,
   Route,
   Link,
+  Navigate,
+  Outlet,
   useNavigate,
   useLocation,
+  useParams,
 } from "react-router-dom";
 import {
   Plane,
@@ -37,6 +40,7 @@ import {
   cats,
   plus,
   fresh,
+  readSearch,
   seed,
   AuthContext,
   useApp,
@@ -47,7 +51,8 @@ import { Select } from "./Controls.jsx";
 import { Landing } from "./HomePage.jsx";
 import { Results, Detail } from "./Listings.jsx";
 import { Basket, Checkout, Receipt } from "./Booking.jsx";
-import { Auth, Logout, Account, pages, Welcome } from "./Profile.jsx";
+import { Auth } from "./Auth.jsx";
+import { Logout, Account, pages, Welcome } from "./Profile.jsx";
 import { Admin } from "./Admin.jsx";
 import { MotionConfig } from "framer-motion";
 import { MotionState, useMotionState } from "./src/hooks/useHeroAnimation";
@@ -68,13 +73,49 @@ import "./src/styles/journey.css";
 import { PageScenery, useDaylight } from "./src/cinematic/environments/Horizon";
 import { PlanButton } from "./src/cinematic/effects/TripPlanner";
 import "./src/styles/vista.css";
-function App() {
+import "./src/styles/forms.css";
+import { restoreSession } from "./src/accountStore";
+import { useTravelData } from "./src/useTravelData";
+const ListProperty = React.lazy(() =>
+  import("./Property.jsx").then(({ ListProperty }) => ({
+    default: ListProperty,
+  })),
+);
+
+function SearchPage() {
+  const { q, db } = useApp();
+  const { index } = useParams();
+  if (!q) return <Detour />;
+  if (index === undefined) return <Results />;
+  if (!/^\d+$/.test(index) || !db[cats[q.k]]?.[+index]) return <Detour />;
+  return <Detail />;
+}
+
+function RequireLogin() {
+  const { user, loc } = useApp();
+  if (user)
+    return (
+      <React.Suspense
+        fallback={
+          <main className="body wrap" role="status">
+            Loading…
+          </main>
+        }
+      >
+        <Outlet />
+      </React.Suspense>
+    );
+  return (
+    <Navigate
+      to="/login"
+      replace
+      state={{ from: loc.pathname + loc.search + loc.hash }}
+    />
+  );
+}
+
+function App({ initialSession }) {
   const daylight = useDaylight();
-  const [itinerary, setItinerary] = saved("itinerary", {
-    origin: "Delhi",
-    date: plus(7),
-    stops: [],
-  });
   const cinematic = useCinematicScene();
   const [intro, show] = useState(() =>
     cinematic.off || location.hash.length > 2
@@ -86,21 +127,18 @@ function App() {
   useEffect(() => {
     localStorage.setItem("tv.visited", "1");
   }, []);
-  let [db, setDB] = saved("db", seed),
-    [cart, C] = saved("cart", []),
-    [wish, W] = saved("wish", []),
-    [recent, R] = saved("recent", []),
-    [user, U] = saved("user", null),
-    [session, S] = saved("session", null, sessionStorage),
-    [currency, cur] = saved("currency", "INR"),
+  let [currency, cur] = saved("currency", "INR"),
     [fx, F] = useState(rates),
     [updated, D] = useState("Offline sample rates"),
     [modal, M] = useState(null),
     [lang, L] = saved("language", "English"),
-    [coupon, K] = saved("coupon", ""),
     nav = useNavigate(),
     loc = useLocation();
-  user = session || user;
+  const travel = useTravelData(initialSession, () => {
+    M(null);
+    nav("/", { replace: true });
+  });
+  const { user, db, cart, C, wish, W, recent, R, startSession } = travel;
   useEffect(() => {
     api
       .get("https://open.er-api.com/v6/latest/INR")
@@ -116,11 +154,9 @@ function App() {
     M(null);
     cinematic.setScene(q?.k ?? 0);
     window.scrollTo({ top: 0, behavior: "instant" });
-    const pass = loc.state?.welcome;
-    if (pass) M(<Welcome name={pass} />);
+    if (user && loc.state?.welcome) M(<Welcome name={user.name} />);
   }, [loc]);
-  let update = (k, v) => setDB((old) => ({ ...old, [k]: v })),
-    city = (n) =>
+  let city = (n) =>
       db.Destinations.find((x) => x.name === n) || {
         name: n,
         img: 1,
@@ -144,23 +180,36 @@ function App() {
       );
       go("results", q);
     },
-    login = (u, remember = true, welcome = false) => {
-      U(remember ? u : null);
-      S(remember ? null : u);
+    login = (access, remember = false, welcome = false) => {
+      const next = loc.state?.from;
+      const returning = typeof next === "string" && /^\/(?![\/\\])/.test(next);
+      startSession(access, remember, loc.state?.wish, next === "/cart");
       M(null);
-      if (["/login", "/signup", "/forgot"].includes(loc.pathname))
-        nav("/", {
+      const profile = access.data.user;
+      if (
+        ["/login", "/signup", "/forgot"].includes(loc.pathname) ||
+        profile.admin
+      )
+        nav(returning ? next : profile.admin ? "/admin" : "/", {
           replace: true,
-          state: welcome ? { welcome: u.name } : null,
+          state: welcome && !returning ? { welcome: true } : null,
         });
-      if (u?.admin) nav("/admin");
+      else if (welcome) M(<Welcome name={profile.name} />);
+      if (loc.state?.wish) toast.success("Saved to wishlist");
     },
-    toggle = (p) =>
+    toggle = (p) => {
+      if (!user) {
+        nav("/login", {
+          state: { from: loc.pathname + loc.search + loc.hash, wish: p },
+        });
+        return;
+      }
       W(
         wish.some((x) => x.id === p.id)
           ? wish.filter((x) => x.id !== p.id)
           : [p, ...wish],
-      ),
+      );
+    },
     add = (p, buy = false, edit) => {
       if (p.start < plus(0)) return toast.error("Choose a future date");
       C([...cart.filter((x) => x.id !== p.id && x.id !== edit), p]);
@@ -168,8 +217,10 @@ function App() {
       toast.success("Cart updated");
       if (buy) nav("/cart");
     };
-  let q =
-    JSON.parse(new URLSearchParams(loc.search).get("q") || "null") || fresh();
+  const q =
+    loc.pathname === "/results" || loc.pathname.startsWith("/details/")
+      ? readSearch(loc.search)
+      : fresh();
   return (
     <MotionState.Provider
       value={{
@@ -186,20 +237,10 @@ function App() {
       <MotionConfig reducedMotion={cinematic.off ? "always" : "user"}>
         <AuthContext.Provider
           value={{
-            db,
-            update,
-            itinerary,
-            setItinerary,
-            user,
+            ...travel,
             login,
-            cart,
-            C,
-            wish,
-            W,
             toggle,
             add,
-            recent,
-            R,
             modal,
             M,
             nav,
@@ -215,8 +256,6 @@ function App() {
             updated,
             lang,
             L,
-            coupon,
-            K,
           }}
         >
           {intro && !cinematic.off && (
@@ -227,19 +266,48 @@ function App() {
           <Routes key={loc.key}>
             <Route path="/" element={<Landing />} />
             <Route path="/explore/:name" element={<Explore />} />
-            <Route path="/results" element={<Results />} />
-            <Route path="/details/:index" element={<Detail />} />
+            <Route path="/results" element={<SearchPage />} />
+            <Route path="/details/:index" element={<SearchPage />} />
             <Route path="/cart" element={<Basket />} />
-            <Route path="/wishlist" element={<Basket wishlist />} />
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/receipt/:id" element={<Receipt />} />
-            <Route path="/admin" element={user?.admin ? <Admin /> : <Auth />} />
-            <Route
-              path="/account/:page?"
-              element={user ? <Account /> : <Auth />}
-            />
+            <Route element={<RequireLogin />}>
+              <Route path="/wishlist" element={<Basket wishlist />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/receipt/:id" element={<Receipt />} />
+              <Route path="/list-property" element={<ListProperty />} />
+              <Route path="/contact" element={<Query />} />
+              <Route
+                path="/admin"
+                element={
+                  user?.admin ? (
+                    <Admin />
+                  ) : (
+                    <main className="body wrap">
+                      <h2>Administrator access required</h2>
+                      <Link to="/account">Go to your account</Link>
+                    </main>
+                  )
+                }
+              />
+              <Route
+                path="/account/Wishlist"
+                element={<Navigate to="/wishlist" replace />}
+              />
+              <Route path="/account/:page?" element={<Account />} />
+            </Route>
             {["login", "signup", "forgot"].map((x) => (
-              <Route key={x} path={"/" + x} element={<Auth initial={x} />} />
+              <Route
+                key={x}
+                path={"/" + x}
+                element={
+                  user ? (
+                    <Account />
+                  ) : (
+                    <main>
+                      <Auth initial={x} />
+                    </main>
+                  )
+                }
+              />
             ))}
             <Route path="*" element={<Detour />} />
           </Routes>
@@ -274,8 +342,7 @@ function Dialog({ children }) {
   );
 }
 function Header() {
-  let { user, login, cart, wish, M, currency, cur, lang, L, nav, loc } =
-      useApp(),
+  let { user, cart, wish, M, currency, cur, lang, L, loc } = useApp(),
     [open, O] = useState(false),
     [scroll, T] = useState(false);
   useEffect(() => {
@@ -297,7 +364,9 @@ function Header() {
             <Logout />
           </div>,
         )
-      : M(<Auth />);
+      : ["/login", "/signup", "/forgot"].includes(loc.pathname)
+        ? document.querySelector("main .auth input")?.focus()
+        : M(<Auth />);
   return (
     <>
       <header className={scroll || loc.pathname !== "/" ? "solid" : ""}>
@@ -325,15 +394,10 @@ function Header() {
             Trip<i>Vista</i>
           </Link>
           <nav className={open ? "open" : ""}>
-            <button
-              onClick={() => {
-                O(false);
-                M(<Query property />);
-              }}
-            >
+            <Link to="/list-property">
               <Building2 />
               List Your Property
-            </button>
+            </Link>
             <Link to="/account/My Trips">
               <BriefcaseBusiness />
               My Trips
@@ -409,32 +473,30 @@ function Header() {
     </>
   );
 }
-function Query({ property }) {
-  let { db, update, M } = useApp();
+function Query() {
+  let { db, update, nav } = useApp();
   return (
     <form
-      className="stack"
+      className="box auth stack"
       onSubmit={(e) => {
         e.preventDefault();
         update("Contact Queries", [
           ...db["Contact Queries"],
           { name: e.target.titleField.value, text: e.target.details.value },
         ]);
-        M(null);
+        nav("/");
         toast.success("Demo request saved");
       }}
     >
-      <h3>{property ? "List your property" : "Contact support"}</h3>
-      <input
-        required
-        name="titleField"
-        placeholder={property ? "Property name" : "Subject"}
-      />
-      <textarea
-        required
-        name="details"
-        placeholder={property ? "Location and details" : "How can we help?"}
-      />
+      <h3>Contact support</h3>
+      <label>
+        Subject
+        <input required name="titleField" />
+      </label>
+      <label>
+        How can we help?
+        <textarea required name="details" />
+      </label>
       <button className="primary">Submit demo request</button>
     </form>
   );
@@ -470,7 +532,7 @@ function Footer() {
           ))}
         </div>
         <div className="stack">
-          <button onClick={() => M(<Query />)}>Contact support</button>
+          <Link to="/contact">Contact support</Link>
           {import.meta.env.MODE === "package" &&
             location.protocol !== "file:" && (
               <>
@@ -516,11 +578,12 @@ loadCatalog(seed)
     toast.error("Using offline catalogue");
     return seed;
   })
-  .then((catalog) => {
+  .then(async (catalog) => {
     Object.assign(seed, catalog);
+    const initialSession = await restoreSession();
     createRoot(document.getElementById("root")).render(
       <HashRouter>
-        <App />
+        <App initialSession={initialSession} />
       </HashRouter>,
     );
   });

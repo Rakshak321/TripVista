@@ -27,8 +27,9 @@ await click("Search flights");
 await click("Select flight");
 await click("Book Now");
 await click("Proceed to Checkout");
+await p.waitForURL("**/login");
 await click("Demo Login");
-await click("Proceed to Checkout");
+await p.waitForURL("**/checkout");
 await click("Continue");
 for (let [i, v] of ["Demo Guest", "22", "Female", "Indian"].entries())
   await p.locator("fieldset input").nth(i).fill(v);

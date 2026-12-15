@@ -54,6 +54,23 @@ await p.locator("dialog input").first().fill("NEW");
 await p.locator("dialog input").last().fill("25%");
 await p.getByText("Save", { exact: true }).click();
 await p.locator("td").getByText("NEW").waitFor();
+for (const path of [
+  "/results?q=Goa",
+  "/details/0?q=" + encodeURIComponent(JSON.stringify({ k: 99 })),
+  "/details/9999",
+]) {
+  await p.goto(home + "#" + path);
+  await p.getByText("Return Home", { exact: true }).waitFor();
+}
+// Exercise damaged cached records only in this isolated test profile.
+await p.evaluate(() => {
+  localStorage.setItem("tv.catalog", "{");
+  localStorage.setItem("tv.db", "{");
+});
+await p.goto(home);
+await p.reload();
+await p.locator(".engine").waitFor();
+console.log("Malformed search links and damaged catalogue recovery passed");
 console.log(errors);
 assert.equal(errors.length, 0);
 await b.close();

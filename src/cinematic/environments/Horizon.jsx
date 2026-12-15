@@ -132,11 +132,14 @@ export function PageScenery() {
         : path.startsWith("/details") || path === "/results"
           ? q
           : null;
-  const defaultPhoto = path.startsWith("/account")
-    ? 2
-    : path.startsWith("/receipt")
-      ? 3
-      : 4;
+  const defaultPhoto =
+    path === "/list-property"
+      ? 17
+      : path.startsWith("/account")
+        ? 2
+        : path.startsWith("/receipt")
+          ? 3
+          : 4;
   const photo = item
     ? [4, 12, 19, city(item.to).img, 1, 20, 21, 23][item.k]
     : defaultPhoto;
