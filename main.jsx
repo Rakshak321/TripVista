@@ -1,0 +1,526 @@
+import React, { useState, useEffect, useRef } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  HashRouter,
+  Routes,
+  Route,
+  Link,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+import {
+  Plane,
+  Heart,
+  ShoppingCart,
+  Building2,
+  BriefcaseBusiness,
+  ChevronDown,
+  UserRound,
+  Menu,
+  X,
+  Home,
+} from "lucide-react";
+import toast, { Toaster } from "react-hot-toast";
+import "swiper/css";
+import "react-datepicker/dist/react-datepicker.css";
+import { api, loadCatalog } from "./api";
+import data from "./data.json";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
+import "@fontsource/poppins/latin-600.css";
+import "@fontsource/poppins/latin-700.css";
+import "./style.css";
+import "./src/styles/heroAnimations.css";
+import {
+  cats,
+  plus,
+  fresh,
+  seed,
+  AuthContext,
+  useApp,
+  saved,
+  rates,
+} from "./model.jsx";
+import { Select } from "./Controls.jsx";
+import { Landing } from "./HomePage.jsx";
+import { Results, Detail } from "./Listings.jsx";
+import { Basket, Checkout, Receipt } from "./Booking.jsx";
+import { Auth, Logout, Account, pages, Welcome } from "./Profile.jsx";
+import { Admin } from "./Admin.jsx";
+import { MotionConfig } from "framer-motion";
+import { MotionState, useMotionState } from "./src/hooks/useHeroAnimation";
+import useCinematicScene from "./src/hooks/useCinematicScene";
+import { Preferences } from "./src/cinematic/audio/SoundToggle";
+import EarthIntro from "./src/cinematic/intro/EarthIntro";
+import "@fontsource/dm-sans/latin-400.css";
+import "@fontsource/dm-sans/latin-500.css";
+import "@fontsource/dm-sans/latin-600.css";
+import "@fontsource/dm-sans/latin-700.css";
+import "@fontsource/playfair-display/latin-600-italic.css";
+import "./src/styles/cinema.css";
+import { fly, Suitcase } from "./src/cinematic/effects/TicketReveal";
+import { Ending, Detour } from "./src/cinematic/environments/Ending";
+import "./src/styles/interactions.css";
+import Explore from "./src/cinematic/environments/Explore";
+import "./src/styles/journey.css";
+import { PageScenery, useDaylight } from "./src/cinematic/environments/Horizon";
+import { PlanButton } from "./src/cinematic/effects/TripPlanner";
+import "./src/styles/vista.css";
+function App() {
+  const daylight = useDaylight();
+  const [itinerary, setItinerary] = saved("itinerary", {
+    origin: "Delhi",
+    date: plus(7),
+    stops: [],
+  });
+  const cinematic = useCinematicScene();
+  const [intro, show] = useState(() =>
+    cinematic.off || location.hash.length > 2
+      ? null
+      : localStorage.getItem("tv.visited")
+        ? "short"
+        : "full",
+  );
+  useEffect(() => {
+    localStorage.setItem("tv.visited", "1");
+  }, []);
+  let [db, setDB] = saved("db", seed),
+    [cart, C] = saved("cart", []),
+    [wish, W] = saved("wish", []),
+    [recent, R] = saved("recent", []),
+    [user, U] = saved("user", null),
+    [session, S] = saved("session", null, sessionStorage),
+    [currency, cur] = saved("currency", "INR"),
+    [fx, F] = useState(rates),
+    [updated, D] = useState("Offline sample rates"),
+    [modal, M] = useState(null),
+    [lang, L] = saved("language", "English"),
+    [coupon, K] = saved("coupon", ""),
+    nav = useNavigate(),
+    loc = useLocation();
+  user = session || user;
+  useEffect(() => {
+    api
+      .get("https://open.er-api.com/v6/latest/INR")
+      .then(({ data: d }) => {
+        if (d.rates) {
+          F(d.rates);
+          D(d.time_last_update_utc);
+        }
+      })
+      .catch(() => {});
+  }, []);
+  useEffect(() => {
+    M(null);
+    cinematic.setScene(q?.k ?? 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    const pass = loc.state?.welcome;
+    if (pass) M(<Welcome name={pass} />);
+  }, [loc]);
+  let update = (k, v) => setDB((old) => ({ ...old, [k]: v })),
+    city = (n) =>
+      db.Destinations.find((x) => x.name === n) || {
+        name: n,
+        img: 1,
+        lat: 20,
+        lng: 78,
+      },
+    money = (n) =>
+      new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
+        style: "currency",
+        currency,
+        maximumFractionDigits: 0,
+      }).format(n * fx[currency]),
+    go = (path, q) =>
+      nav("/" + path + "?q=" + encodeURIComponent(JSON.stringify(q))),
+    search = (q) => {
+      R(
+        [
+          q,
+          ...recent.filter((r) => JSON.stringify(r) !== JSON.stringify(q)),
+        ].slice(0, 5),
+      );
+      go("results", q);
+    },
+    login = (u, remember = true, welcome = false) => {
+      U(remember ? u : null);
+      S(remember ? null : u);
+      M(null);
+      if (["/login", "/signup", "/forgot"].includes(loc.pathname))
+        nav("/", {
+          replace: true,
+          state: welcome ? { welcome: u.name } : null,
+        });
+      if (u?.admin) nav("/admin");
+    },
+    toggle = (p) =>
+      W(
+        wish.some((x) => x.id === p.id)
+          ? wish.filter((x) => x.id !== p.id)
+          : [p, ...wish],
+      ),
+    add = (p, buy = false, edit) => {
+      if (p.start < plus(0)) return toast.error("Choose a future date");
+      C([...cart.filter((x) => x.id !== p.id && x.id !== edit), p]);
+      fly(p);
+      toast.success("Cart updated");
+      if (buy) nav("/cart");
+    };
+  let q =
+    JSON.parse(new URLSearchParams(loc.search).get("q") || "null") || fresh();
+  return (
+    <MotionState.Provider
+      value={{
+        ...cinematic,
+        ...daylight,
+        introVisible: !!intro,
+        replay: () => {
+          M(null);
+          if (cinematic.freeze) cinematic.toggleMotion();
+          show("full");
+        },
+      }}
+    >
+      <MotionConfig reducedMotion={cinematic.off ? "always" : "user"}>
+        <AuthContext.Provider
+          value={{
+            db,
+            update,
+            itinerary,
+            setItinerary,
+            user,
+            login,
+            cart,
+            C,
+            wish,
+            W,
+            toggle,
+            add,
+            recent,
+            R,
+            modal,
+            M,
+            nav,
+            loc,
+            go,
+            search,
+            q,
+            city,
+            money,
+            currency,
+            cur,
+            fx,
+            updated,
+            lang,
+            L,
+            coupon,
+            K,
+          }}
+        >
+          {intro && !cinematic.off && (
+            <EarthIntro full={intro === "full"} close={() => show(null)} />
+          )}
+          <PageScenery />
+          <Header />
+          <Routes key={loc.key}>
+            <Route path="/" element={<Landing />} />
+            <Route path="/explore/:name" element={<Explore />} />
+            <Route path="/results" element={<Results />} />
+            <Route path="/details/:index" element={<Detail />} />
+            <Route path="/cart" element={<Basket />} />
+            <Route path="/wishlist" element={<Basket wishlist />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/receipt/:id" element={<Receipt />} />
+            <Route path="/admin" element={user?.admin ? <Admin /> : <Auth />} />
+            <Route
+              path="/account/:page?"
+              element={user ? <Account /> : <Auth />}
+            />
+            {["login", "signup", "forgot"].map((x) => (
+              <Route key={x} path={"/" + x} element={<Auth initial={x} />} />
+            ))}
+            <Route path="*" element={<Detour />} />
+          </Routes>
+          <Footer />
+          <PlanButton />
+          {modal && <Dialog>{modal}</Dialog>}
+          <Toaster />
+        </AuthContext.Provider>
+      </MotionConfig>
+    </MotionState.Provider>
+  );
+}
+function Dialog({ children }) {
+  let ref = useRef(),
+    { M } = useApp();
+  useEffect(() => {
+    ref.current.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      onCancel={() => M(null)}
+      onClick={(e) => e.target === ref.current && M(null)}
+    >
+      <div className="box relative">
+        <button className="close" onClick={() => M(null)} aria-label="Close">
+          <X />
+        </button>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+function Header() {
+  let { user, login, cart, wish, M, currency, cur, lang, L, nav, loc } =
+      useApp(),
+    [open, O] = useState(false),
+    [scroll, T] = useState(false);
+  useEffect(() => {
+    let f = () => T(window.scrollY > 25);
+    window.addEventListener("scroll", f);
+    return () => window.removeEventListener("scroll", f);
+  }, []);
+  useEffect(() => O(false), [loc]);
+  let profile = () =>
+    user
+      ? M(
+          <div className="stack">
+            {user.admin && <Link to="/admin">Admin dashboard</Link>}
+            {pages.map((p) => (
+              <Link key={p} to={"/account/" + p}>
+                {p}
+              </Link>
+            ))}
+            <Logout />
+          </div>,
+        )
+      : M(<Auth />);
+  return (
+    <>
+      <header className={scroll || loc.pathname !== "/" ? "solid" : ""}>
+        <div className="wrap flex items-center gap-5">
+          <button
+            aria-label="Menu"
+            aria-expanded={open}
+            className="mobile"
+            onClick={() => O(!open)}
+          >
+            <Menu />
+          </button>
+          <Link className="logo" to="/">
+            <svg
+              className="brand"
+              width="44"
+              height="40"
+              viewBox="0 0 46 42"
+              aria-hidden="true"
+            >
+              <path d="M1 31 17 6l8 13-5 3-3-6-8 15z" fill="#60e2ff" />
+              <path d="M13 31 30 5l15 26h-8l-8-15-9 15z" fill="white" />
+              <path fill="#5be0ff" d="M3 37Q19 24 40 21l4-5 1 8Q23 25 3 37" />
+            </svg>
+            Trip<i>Vista</i>
+          </Link>
+          <nav className={open ? "open" : ""}>
+            <button
+              onClick={() => {
+                O(false);
+                M(<Query property />);
+              }}
+            >
+              <Building2 />
+              List Your Property
+            </button>
+            <Link to="/account/My Trips">
+              <BriefcaseBusiness />
+              My Trips
+            </Link>
+            <Link to="/wishlist">
+              <Heart key={wish.length} />
+              Wishlist{wish.length > 0 && " " + wish.length}
+            </Link>
+          </nav>
+          <Link to="/cart" aria-label="Cart" className="cart">
+            <ShoppingCart />
+            <Suitcase />
+            <span>Cart</span>
+            {cart.length > 0 && <b key={cart.length}>{cart.length}</b>}
+          </Link>
+          <button
+            className="locale"
+            onClick={() =>
+              M(
+                <>
+                  <Preferences />
+                  <h3>Regional settings</h3>
+                  <Select
+                    title="Language"
+                    options={["English", "हिन्दी"]}
+                    value={lang}
+                    set={L}
+                  />
+                  <Select
+                    title="Currency"
+                    options={Object.keys(rates)}
+                    value={currency}
+                    set={cur}
+                  />
+                </>,
+              )
+            }
+          >
+            <span className="tricolour" aria-hidden="true" />
+            {lang === "English" ? "ENG" : "हिं"} · {currency}
+            <ChevronDown size={15} />
+          </button>
+          <button
+            aria-label={user?.name || "Login / Create Account"}
+            className="primary login"
+            onClick={profile}
+          >
+            <UserRound size={18} />
+            <span>{user?.name || "Login / Sign up"}</span>
+            {user && <ChevronDown />}
+          </button>
+        </div>
+      </header>
+      <div className="bottom mobile">
+        <Link to="/">
+          <Home />
+          Home
+        </Link>
+        <Link to="/account/My Trips">
+          <BriefcaseBusiness />
+          Trips
+        </Link>
+        <PlanButton mobile />
+        <Link to="/wishlist">
+          <Heart />
+          Wishlist
+        </Link>
+        <button onClick={profile}>
+          <UserRound />
+          Profile
+        </button>
+      </div>
+    </>
+  );
+}
+function Query({ property }) {
+  let { db, update, M } = useApp();
+  return (
+    <form
+      className="stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        update("Contact Queries", [
+          ...db["Contact Queries"],
+          { name: e.target.titleField.value, text: e.target.details.value },
+        ]);
+        M(null);
+        toast.success("Demo request saved");
+      }}
+    >
+      <h3>{property ? "List your property" : "Contact support"}</h3>
+      <input
+        required
+        name="titleField"
+        placeholder={property ? "Property name" : "Subject"}
+      />
+      <textarea
+        required
+        name="details"
+        placeholder={property ? "Location and details" : "How can we help?"}
+      />
+      <button className="primary">Submit demo request</button>
+    </form>
+  );
+}
+function Footer() {
+  let { M, search } = useApp();
+  return (
+    <footer>
+      <Ending />
+      <div className="wrap tiles">
+        <div>
+          <h3>TripVista</h3>Travel booking simulator · ©{" "}
+          {new Date().getFullYear()}
+          <p>No live reservations or payments.</p>
+          <button className="back-up" onClick={() => window.scrollTo(0, 0)}>
+            Back to top <Plane size={18} />
+          </button>
+        </div>
+        <div className="stack">
+          <b>Popular destinations</b>
+          {data.cities.slice(0, 5).map((x) => (
+            <button key={x} onClick={() => search(fresh(3, x.split(" ")[0]))}>
+              {x.split(" ")[0]}
+            </button>
+          ))}
+        </div>
+        <div className="stack">
+          <b>Booking services</b>
+          {cats.slice(0, 8).map((c, i) => (
+            <button key={c} onClick={() => search(fresh(i))}>
+              {c}
+            </button>
+          ))}
+        </div>
+        <div className="stack">
+          <button onClick={() => M(<Query />)}>Contact support</button>
+          {import.meta.env.MODE === "package" &&
+            location.protocol !== "file:" && (
+              <>
+                <a href="/TripVista.html" download>
+                  Download offline website
+                </a>
+                <a href="/TripVista.zip" download>
+                  Download React source
+                </a>
+              </>
+            )}
+          {Object.entries({
+            "About TripVista":
+              "Explore travel across India with simulated inventory.",
+            Privacy:
+              "Demo records are stored in this browser. Clear site data to erase them. Rates, maps and weather use external services.",
+            Terms: "All inventory and transactions are fictional.",
+            Cancellation: "Cancel upcoming reservations in My Trips.",
+            Refunds: "Refunds are simulated. No real funds move.",
+            FAQs: "How do I book? Choose a trip, add it to your cart and sign in with Demo Login.",
+          }).map(([k, v]) => (
+            <button
+              key={k}
+              onClick={() =>
+                M(
+                  <>
+                    <h3>{k}</h3>
+                    {v}
+                  </>,
+                )
+              }
+            >
+              {k}
+            </button>
+          ))}
+        </div>
+      </div>
+    </footer>
+  );
+}
+loadCatalog(seed)
+  .catch(() => {
+    toast.error("Using offline catalogue");
+    return seed;
+  })
+  .then((catalog) => {
+    Object.assign(seed, catalog);
+    createRoot(document.getElementById("root")).render(
+      <HashRouter>
+        <App />
+      </HashRouter>,
+    );
+  });

@@ -1,0 +1,1369 @@
+/* A continuous backdrop. Only controls and form surfaces use light ink. */
+:root {
+  --ocean: #093b59;
+  --midnight: #061830;
+  --gold: #ffbc65;
+  --aqua: #6de8f4;
+  --snow: #f1f6fc;
+  --glass: rgba(12, 42, 67, 0.81);
+  --glass-line: #c8e9ff34;
+  --haze: 0.59;
+  --blue: #076be4;
+  background: var(--midnight);
+  --glow: #92f7fc;
+}
+:root[data-light="Day"] {
+  --midnight: #0b3351;
+  --glass: rgba(14, 54, 82, 0.74);
+  --haze: 0.46;
+  --glass-line: #e1f6ff54;
+}
+#root {
+  isolation: isolate;
+  overflow-x: clip;
+}
+header.solid {
+  background: color-mix(in srgb, var(--midnight) 92%, transparent);
+}
+header.solid .wrap {
+  border-bottom: 1px solid #ffffff20;
+}
+:root[data-light="Night"] .sky .sky-shade:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, #10286b39, transparent 63%, #04224c37);
+}
+:root[data-light="Day"] .feature h1 em {
+  color: #abfcff;
+}
+:root[data-light="Day"] .sky .sky-shade {
+  opacity: 0.88;
+}
+.landing .hero-stage .sky {
+  height: calc(var(--feature) + 536px);
+  mask-image: linear-gradient(black 0% 57%, transparent 100%);
+}
+.hero-stage .sky .scenery img {
+  object-position: center 40%;
+}
+.landing .hero-stage {
+  padding-bottom: 44px;
+}
+.hero-stage .engine.box {
+  background: linear-gradient(115deg, #061b32b8, #123d579c);
+  backdrop-filter: blur(20px) saturate(135%);
+  padding: 0;
+  border: 1px solid #e8faff59;
+  box-shadow:
+    0 25px 64px #000e243d,
+    0 1px 0 #ffffff2c inset;
+  --pad: 28px;
+}
+.engine .categories {
+  border-radius: 22px 22px 0 0;
+  border: none;
+  padding-inline: 8px;
+  scrollbar-width: none;
+}
+.engine .categories button:nth-child(n) {
+  position: relative;
+  color: #f1f7ff;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 6px;
+  padding: 17px 0 14px;
+}
+.engine .categories button .travel-icon svg {
+  color: currentColor;
+  stroke-width: 1.7;
+}
+.engine .categories button:is(.active, :hover, :focus-visible) {
+  color: var(--glow);
+  background: linear-gradient(0deg, #52deff24, transparent);
+}
+.engine .categories .active .icon-0 svg {
+  fill: #87f3ff2b !important;
+}
+.engine .categories .active b {
+  box-shadow: 0 -2px 13px #58f6ff77;
+  background: #70edf5;
+  height: 3px;
+  bottom: 0;
+  width: 78%;
+}
+.engine > .categories + div {
+  position: relative;
+  background: linear-gradient(108deg, #f8fcfffc, #ecf4fbf7);
+  border-radius: 0 0 22px 22px;
+}
+.engine .form-body {
+  padding: 1px var(--pad) 23px;
+  box-sizing: border-box;
+}
+.engine .search {
+  bottom: 23px;
+  right: var(--pad);
+  background: linear-gradient(110deg, #078aff, #075ddd);
+  box-shadow: 0 7px 18px #0a65db3b;
+}
+.engine .fields {
+  background: #ffffffdc;
+  border-color: #cddce9;
+}
+.engine .fields span svg {
+  color: #377399;
+}
+.engine .form-body > .fares button:not(.selected) {
+  background: #ffffffbf;
+  border-color: #d0ddea;
+}
+.engine .form-body > .fares .selected {
+  background: #dbeeff;
+}
+.engine .form-body .field:has(.pop) {
+  z-index: 10;
+}
+.engine .pop {
+  color: var(--ink);
+}
+.engine .graph {
+  margin-bottom: 10px;
+}
+.landing .overline i {
+  background: var(--aqua);
+}
+.scene-change button,
+.arrows button {
+  touch-action: manipulation;
+}
+.daylight-switch {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.daylight-switch > div {
+  display: flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: #e7eff6;
+}
+.daylight-switch > div > button {
+  flex: 1;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.daylight-switch [aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 2px 5px #08254c24;
+  color: var(--blue);
+}
+.daylight-switch small {
+  font-weight: 400;
+}
+.horizon {
+  position: relative;
+  color: var(--snow);
+  padding-block: clamp(50px, 5vw, 78px);
+  isolation: isolate;
+}
+.horizon .scenic-layer {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  width: 100vw;
+  z-index: -2;
+  overflow: hidden;
+}
+.scenic-layer:after {
+  content: "";
+  inset: 0;
+  position: absolute;
+  background:
+    linear-gradient(
+      180deg,
+      var(--midnight),
+      transparent 24% 70%,
+      var(--midnight)
+    ),
+    linear-gradient(105deg, #03162bb0, #06253955 80%);
+  z-index: 1;
+}
+.horizon:not(.in-view) .scenic-layer * {
+  animation-play-state: paused;
+}
+.horizon .zone-film {
+  opacity: calc(1 - var(--haze) + 0.15);
+}
+.horizon.zone-aerial {
+  padding-top: 0;
+  padding-bottom: 34px;
+}
+.zone-aerial .scenic-layer {
+  top: -2px;
+}
+.zone-aerial .scenic-layer:after {
+  background: linear-gradient(
+    to bottom,
+    var(--midnight),
+    #0618309c 45%,
+    var(--midnight)
+  );
+}
+.zone-aerial .zone-film {
+  opacity: 0.5;
+}
+.valley-mist {
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(ellipse 48% 18% at 30% 56%, #96c8dc77, transparent),
+    radial-gradient(ellipse 25% 18% at 76% 38%, #a5d8ea77, transparent);
+  animation: passing 26s ease-in-out infinite alternate;
+}
+@keyframes passing {
+  from {
+    translate: -10% 0;
+  }
+  to {
+    translate: 18% -6%;
+  }
+}
+.landing .horizon .rail {
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+  background: none;
+  margin: 0;
+  overflow: visible;
+}
+.horizon .railhead h2,
+.landing .horizon section > h2 {
+  font-size: clamp(27px, 2.45vw, 39px);
+  color: white;
+  letter-spacing: -0.05em;
+  line-height: 1.19;
+}
+.horizon .railhead {
+  margin-bottom: 23px;
+}
+.horizon .arrows .circle {
+  color: #f9fcff;
+  background: #ceeaff12;
+  border: 1px solid #d5efff5e;
+}
+.horizon .arrows .circle:hover {
+  background: #85edff;
+  color: var(--ink);
+}
+.horizon .arrows .circle:disabled {
+  opacity: 0.25;
+}
+.horizon .swiper > .swiper-wrapper > .swiper-slide {
+  height: auto;
+}
+.horizon .postcard {
+  border-radius: 20px;
+  height: clamp(275px, 24vw, 356px);
+  outline: 1px solid #ffffff38;
+  outline-offset: -1px;
+  transition:
+    transform 0.18s,
+    box-shadow 0.25s;
+  transform: perspective(1000px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg));
+}
+.horizon .postcard:is(:focus-within, :hover) {
+  outline-color: #b8fbff99;
+}
+.open-card:after {
+  background: linear-gradient(#06162f6e, transparent 36%, #030f24e6);
+}
+.open-card .card-caption h3 {
+  margin-bottom: 6px;
+  font-size: clamp(27px, 2.3vw, 35px);
+}
+.postcard .temperature {
+  background: #06193285;
+  border: 1px solid #fff4;
+  text-shadow: 0 1px 4px #00112c44;
+}
+.postcard .temperature svg {
+  color: #ffe2a6;
+}
+.horizon .postcard .save {
+  background: #102a4499;
+  border: 1px solid #fff7;
+  box-shadow: none;
+  backdrop-filter: blur(9px);
+}
+.horizon .postcard .save svg[fill="none"] {
+  stroke: white;
+}
+.horizon .postcard .save:hover {
+  background: #064c67;
+}
+.horizon .postcard .save svg[fill="crimson"] {
+  fill: #ff5e73;
+  stroke: #ff5e73;
+}
+.history-glass {
+  margin-bottom: 28px;
+  padding: 13px 18px;
+}
+.history-glass b {
+  color: var(--glow);
+}
+.horizon .history-glass button {
+  font-size: 13px;
+  border: 1px solid var(--glass-line);
+  background: #ffffff07;
+  border-radius: 20px;
+}
+.horizon .history-glass button:hover {
+  color: white;
+  background: #ffffff24;
+}
+.horizon
+  :is(.card, .tile, .offer, .tiles > button, .newsletter, .history-glass) {
+  color: #f1f6fc;
+  border: 1px solid var(--glass-line);
+  background: linear-gradient(120deg, #e1f5ff0e, transparent 65%), var(--glass);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px #ffffff0b;
+}
+.horizon :is(.card, .offer, .tiles > button) {
+  height: 100%;
+  border-radius: 18px;
+}
+.horizon .card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 15px 16px 19px;
+}
+.horizon .card > div + div {
+  padding-inline: 5px;
+}
+.horizon .card .primary {
+  width: 100%;
+  margin: 14px 0 0;
+}
+.horizon .card h3 {
+  font-size: 21px;
+  color: white;
+}
+.horizon .card p,
+.horizon :is(.card, .tiles > button) small {
+  color: #d1e3f2;
+}
+.horizon .card .green {
+  color: var(--gold);
+}
+.horizon .card s {
+  font-size: 13px;
+  color: #bdd1e2;
+}
+.horizon .card > div:last-child > h3 {
+  display: inline-block;
+  margin-left: 8px;
+  color: var(--glow);
+}
+.horizon .card .blue {
+  color: var(--glow);
+  padding-top: 16px;
+}
+.horizon :is(.blue button, .tabs button, .offerTitle, .tiles > button):hover {
+  color: var(--aqua);
+}
+.horizon .tabs button {
+  color: #dbeafd;
+  font-weight: 500;
+}
+.horizon .tabs button.active {
+  color: #ffcd85;
+  border-color: #ffbc65;
+}
+.scenic-layer .sky-routes {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  color: #4ccbff7d;
+  opacity: 0.8;
+}
+.sky-routes circle {
+  animation: route-light 15s linear infinite;
+  filter: drop-shadow(0 0 4px #93eef5);
+  fill: #a9ffff;
+}
+@keyframes route-light {
+  to {
+    offset-distance: 100%;
+  }
+}
+.horizon.zone-offers {
+  padding-top: 32px;
+}
+.zone-offers .scenic-layer {
+  background: radial-gradient(ellipse at 32% 39%, #0e536e, var(--midnight) 75%);
+}
+.zone-offers .scenic-layer:after {
+  background: linear-gradient(
+    var(--midnight),
+    transparent 29% 67%,
+    var(--midnight)
+  );
+}
+.horizon .offer {
+  background: #ffffff0f;
+  padding: 14px;
+  align-items: stretch;
+  gap: 17px;
+}
+.horizon .offer img {
+  width: 36%;
+  height: auto;
+  min-height: 165px;
+  object-fit: cover;
+}
+.horizon .offer > div {
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.horizon .offer small {
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+}
+.horizon .offer .code {
+  background: #faac4815;
+  border-color: #ffba65;
+  color: #ffd299;
+}
+.horizon .chapter {
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  padding: 0;
+  margin: 0;
+  min-height: clamp(320px, 39vw, 550px);
+  border-radius: 0;
+}
+.horizon .chapter:after {
+  display: none;
+}
+.horizon .chapter h2 {
+  font-size: clamp(46px, 5.4vw, 85px);
+  max-width: 14ch;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  text-shadow: 0 8px 46px #0008;
+  margin-block: 20px 30px;
+}
+.horizon .chapter .overline {
+  color: var(--glow);
+}
+.horizon .chapter > div > button,
+.horizon .chapter .atlas-actions > button {
+  padding: 13px 23px;
+  border-radius: 36px;
+  color: white;
+  background: #0b304a7a;
+  border: 1px solid #ffffff89;
+  backdrop-filter: blur(10px);
+  gap: 20px;
+}
+.horizon .chapter > div > button:hover,
+.horizon .chapter .atlas-actions > button:hover {
+  background: white;
+  color: var(--ink);
+}
+.horizon:is(.zone-rail, .zone-sea, .zone-road) .zone-film {
+  opacity: 0.95;
+}
+.zone-sea .scenic-layer .zone-film {
+  height: 100%;
+  max-height: 1100px;
+  mask-image: linear-gradient(black 35%, transparent 95%);
+}
+.zone-sea .scenic-layer {
+  background: radial-gradient(
+    ellipse 92% 60% at 80% 45%,
+    #086c79,
+    var(--midnight)
+  );
+}
+.zone-sea .scenic-layer:after {
+  background:
+    linear-gradient(
+      180deg,
+      var(--midnight),
+      transparent 12% 33%,
+      #07274333 56%,
+      var(--midnight)
+    ),
+    linear-gradient(94deg, #021931aa, transparent 83%);
+}
+.horizon .chapter + .rail {
+  margin-top: 38px;
+}
+.by-theme {
+  padding-top: 55px;
+}
+.horizon section > .tiles {
+  margin-top: 26px;
+  gap: 12px;
+}
+.by-theme .tiles {
+  grid-template-columns: repeat(4, 1fr);
+}
+.horizon .tiles > button {
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.horizon .tiles > button:hover {
+  border-color: #8df5ff9c;
+  background: #155371;
+}
+.horizon .tiles > button svg {
+  color: var(--aqua);
+  stroke-width: 1.6;
+}
+.flight-deals .tiles {
+  grid-template-columns: repeat(3, 1fr);
+}
+.flight-deals .tiles > button {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 7px;
+  padding: 22px;
+  font-size: 17px;
+}
+.flight-deals span {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+}
+.flight-deals .tiles small {
+  padding-left: 31px;
+}
+.zone-air .flight-deals {
+  margin-bottom: 70px;
+}
+.horizon.zone-road,
+.horizon.zone-rail {
+  padding-block: 36px;
+}
+.zone-road .zone-film img {
+  object-position: center 58%;
+}
+.zone-resort .zone-film {
+  opacity: 0.74;
+}
+.zone-resort .scenic-layer:after {
+  background:
+    linear-gradient(var(--midnight), transparent 45%, var(--midnight)),
+    linear-gradient(90deg, #03213b7a, #00254d33);
+}
+.horizon.zone-stars .scenic-layer:after,
+.zone-night .scenic-layer:after {
+  background: linear-gradient(
+    var(--midnight),
+    transparent 22% 80%,
+    var(--midnight)
+  );
+}
+.zone-stars .zone-film {
+  opacity: 0.21;
+}
+.horizon.zone-night .scenic-layer,
+.zone-stars .scenic-layer {
+  background: linear-gradient(var(--midnight), #030e25, var(--midnight));
+}
+.horizon .stars {
+  opacity: 0.8;
+}
+.horizon .rail + .rail {
+  margin-top: 55px;
+}
+.horizon .reviews .tile {
+  padding: 26px;
+  background: #ffffff0e;
+}
+.horizon .reviews p {
+  font-size: 18px;
+  line-height: 1.6;
+}
+.reviews p svg {
+  display: block;
+  margin: 25px 0 9px;
+  color: var(--aqua);
+}
+.reviews .avatar {
+  background: #205677;
+  color: white;
+}
+.zone-stars button.text-left {
+  display: block;
+  width: 100%;
+  font-size: 14px;
+  color: var(--glow);
+}
+.zone-stars button.text-left .banner {
+  height: 200px;
+  margin-bottom: 15px;
+}
+.zone-stars button.text-left h3 {
+  color: white;
+  font-size: 20px;
+  margin-bottom: 9px;
+}
+.horizon .newsletter {
+  margin-top: 58px;
+  padding: 30px;
+  justify-content: center;
+  background: linear-gradient(115deg, #06486b9c, #012e4a96);
+}
+.newsletter h3 {
+  margin-right: auto;
+  font-size: 24px;
+}
+.newsletter input {
+  color: var(--ink);
+}
+footer {
+  margin-top: 0;
+}
+footer:before {
+  background: linear-gradient(
+    var(--midnight),
+    #0418305c 26%,
+    #061830ee 75%,
+    #061830
+  );
+}
+footer .sunset {
+  padding-block: 38px;
+}
+footer a:hover,
+footer button:hover {
+  color: var(--glow);
+}
+/* Page surroundings stay atmospheric while the booking steps remain legible. */
+.page-view {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.page-view .film {
+  opacity: calc(1 - var(--haze));
+}
+.page-view:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #061b32aa,
+    #041a3080 35%,
+    var(--midnight)
+  );
+}
+.body {
+  color: var(--snow);
+}
+.body :is(.box, .card):not(.result-head) {
+  color: var(--ink);
+  background: linear-gradient(110deg, #fcfdfffa, #eaf3faf5);
+  border: 1px solid #ffffffb3;
+  box-shadow: 0 12px 32px #000f2320;
+}
+.results-page .split > div > .line select,
+.body input,
+.body select {
+  color: var(--ink);
+}
+.results-page .split > div > .line,
+.body > h2 {
+  color: white;
+}
+.body:not(.results-page) > .right > div:first-child:not(.box) > .blue,
+.body > .right > div > button {
+  color: var(--glow);
+}
+.check-route b {
+  color: #cce1ee;
+}
+.check-route b[aria-current],
+.destination .day b,
+.destination .body > .right > .stack:not(.box) > small {
+  color: var(--glow);
+}
+.destination .day {
+  border-color: var(--aqua);
+}
+.destination .next-stop {
+  margin-bottom: 28px;
+}
+.body > .split > aside.box,
+.body.split > aside.box,
+.results-page .split > aside.box {
+  background: var(--glass);
+  border-color: var(--glass-line);
+  backdrop-filter: blur(17px);
+  color: white;
+}
+.body > .split > aside .blue,
+.body.split > aside .blue,
+.body.split > aside a:hover {
+  color: var(--glow);
+}
+.body.split > aside a.blue {
+  font-weight: 700;
+}
+.results-page .split > aside label {
+  color: white;
+}
+:is(.basket-ticket, .boarding-pass) {
+  --border: #c2d4e1;
+}
+.basket-ticket:after,
+.basket-ticket:before {
+  background: var(--midnight);
+}
+:root[data-quality="Lite"]
+  :is(
+    .engine.box,
+    .horizon .card,
+    .horizon .offer,
+    .horizon .tiles > button,
+    .horizon .tile,
+    .newsletter
+  ) {
+  backdrop-filter: none;
+}
+:root[data-quality="Lite"] .valley-mist {
+  animation: none;
+}
+@media (max-width: 1120px) {
+  .hero-stage .engine.box {
+    --pad: 20px;
+  }
+  .horizon .tabs {
+    gap: 15px;
+  }
+  .zone-offers .railhead {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .zone-offers .tabs {
+    width: 100%;
+    order: 4;
+  }
+  .engine .categories button:nth-child(n) {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1000px) {
+  .by-theme .tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .hero-stage .engine.box {
+    --pad: 17px;
+  }
+  .landing .hero-stage .sky {
+    height: calc(var(--feature) + 510px);
+  }
+  .engine .categories button:nth-child(n) {
+    min-width: 83px;
+  }
+  .horizon .tiles > button {
+    font-size: 14px;
+    padding: 15px 12px;
+    gap: 8px;
+  }
+  .flight-deals .tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .horizon .tiles > button svg {
+    width: 18px;
+  }
+  .landing .feature h1.long-title {
+    max-width: 62vw;
+  }
+  .bottom.mobile {
+    background: #061c34f7;
+    backdrop-filter: blur(14px);
+    color: #ecf7ff;
+    border-top: 1px solid #c0eeff38;
+  }
+  .bottom.mobile a:hover,
+  .bottom.mobile button:hover {
+    color: var(--aqua);
+  }
+}
+@media (max-width: 900px) {
+  .engine .search {
+    position: relative;
+    bottom: auto;
+    right: auto;
+    margin: 17px 0 0 auto;
+  }
+  .form-body > .fares {
+    padding-right: 0;
+  }
+}
+@media (max-width: 690px) {
+  .landing .hero-stage .sky {
+    height: 520px;
+  }
+  .landing .hero-stage {
+    padding-bottom: 36px;
+  }
+  .landing .feature h1.long-title {
+    max-width: 82vw;
+  }
+  .hero-stage .engine.box {
+    --pad: 12px;
+    border-radius: 18px;
+  }
+  .engine .form-body {
+    padding-bottom: 13px;
+  }
+  .engine > .categories + div {
+    border-radius: 0 0 17px 17px;
+  }
+  .engine .categories {
+    padding-inline: 2px;
+    border-radius: 17px 17px 0 0;
+  }
+  .engine .categories button:nth-child(n) {
+    font-size: 11.5px;
+    padding: 10px 1px;
+    gap: 3px;
+    min-width: 69px;
+  }
+  .engine .search {
+    margin-top: 12px;
+  }
+  .horizon {
+    padding-block: 34px;
+  }
+  .horizon.zone-aerial {
+    padding-bottom: 12px;
+  }
+  .landing .horizon .railhead h2,
+  .landing .horizon section > h2 {
+    font-size: clamp(20px, 5.65vw, 27px);
+  }
+  .horizon .railhead {
+    margin-bottom: 16px;
+  }
+  .horizon .postcard {
+    height: 325px;
+  }
+  .horizon .offer img {
+    min-height: 135px;
+  }
+  .horizon .chapter h2 {
+    font-size: clamp(38px, 11vw, 52px);
+  }
+  .horizon .chapter {
+    min-height: 240px;
+  }
+  .horizon .tiles > button {
+    font-size: 12px;
+    padding: 13px 10px;
+    border-radius: 13px;
+  }
+  .by-theme .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .horizon section > .tiles {
+    gap: 8px;
+  }
+  .zone-air .flight-deals {
+    margin-bottom: 40px;
+  }
+  .flight-deals span {
+    gap: 4px;
+  }
+  .flight-deals span svg {
+    width: 13px;
+  }
+  .flight-deals span svg:first-child {
+    display: none;
+  }
+  .flight-deals .tiles small {
+    padding: 0;
+    font-size: 10px;
+  }
+  .horizon .newsletter {
+    padding: 22px;
+  }
+  .newsletter h3 {
+    font-size: 21px;
+    text-align: center;
+    margin: auto;
+  }
+  .newsletter input[type="email"],
+  .newsletter .primary {
+    width: 100%;
+  }
+  .horizon .card p {
+    font-size: 14px;
+  }
+  footer .sunset {
+    padding-block: 14px;
+  }
+}
+@media (max-width: 375px) {
+  .horizon .tiles > button {
+    font-size: 11px;
+  }
+  .horizon .arrows {
+    gap: 3px;
+  }
+  .horizon .arrows .circle {
+    width: 29px;
+    height: 29px;
+  }
+  .landing .horizon .railhead h2 {
+    font-size: 19px;
+  }
+  .engine .categories button:nth-child(n) {
+    min-width: 64px;
+  }
+}
+@media print {
+  .page-view,
+  .check-route,
+  .plan-button {
+    display: none;
+  }
+  :root,
+  .body {
+    color: black;
+    background: white;
+  }
+  .body .box {
+    box-shadow: none;
+  }
+}
+
+/* Interaction layers */
+.zone-aerial .scenic-layer {
+  mask-image: linear-gradient(transparent, black 20%);
+  top: -30px;
+}
+
+.atlas-trip .globe-pick {
+  position: relative;
+  width: 50%;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  order: 2;
+}
+.globe-pick > .world,
+.globe-pick > .geo-pins {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  z-index: 1;
+}
+.globe-pick > .geo-pins {
+  z-index: 2;
+  pointer-events: none;
+}
+.globe-pick > .world:not(.rendered) + .geo-pins {
+  display: none;
+}
+.globe-pick .mini-earth.selectable {
+  height: 80%;
+  position: relative;
+  background-position:
+    center,
+    83.33% center;
+  animation: none;
+}
+.atlas-trip .atlas-pin {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  backdrop-filter: none !important;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  transition: none;
+}
+.atlas-pin[hidden] {
+  display: none;
+}
+.atlas-pin i {
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: #058cff;
+  box-shadow:
+    0 0 0 5px #73e3fd3d,
+    0 0 12px #07e6ff;
+  transition: transform 0.3s;
+}
+.atlas-pin:is([aria-pressed="true"], :hover, :focus-visible) i {
+  background: #ffb454;
+  box-shadow:
+    0 0 0 5px #fbb6543d,
+    0 0 16px #ffb454;
+  transform: scale(1.2);
+}
+.atlas-pin[data-place="Paris"] {
+  margin-left: -7px;
+  margin-top: -6px;
+}
+.atlas-pin[data-place="Switzerland"] {
+  margin-left: 3px;
+  margin-top: 4px;
+}
+.atlas-pin:hover:after,
+.atlas-pin:focus-visible:after {
+  position: absolute;
+  content: attr(title);
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  background: #061830;
+  box-shadow: 0 2px 20px #0003;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  pointer-events: none;
+}
+.globe-pick small {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #cee4fb;
+  font-size: 14px;
+}
+.horizon .atlas-copy {
+  width: 50%;
+  padding-right: 15px;
+}
+.horizon .atlas-copy h2 {
+  max-width: 100%;
+  font-size: clamp(40px, 4.75vw, 72px);
+}
+.horizon .atlas-copy .fares {
+  gap: 6px;
+}
+.atlas-copy .fares > button:not(.primary) {
+  background: #cfefff0f;
+  color: #dcf2ff;
+  padding: 7px 13px;
+  border-radius: 20px;
+  border: 1px solid #a9ecff40;
+}
+.atlas-copy .fares > button:not(.primary):is(:hover, [aria-pressed="true"]) {
+  color: #031c3b;
+  background: var(--glow);
+}
+.atlas-copy .country-packages {
+  padding: 15px 20px;
+  border-radius: 19px;
+  background: #ffffff0e;
+  border: 1px solid var(--glass-line);
+  max-width: 500px;
+  animation: unfold 0.32s;
+}
+.atlas-destination,
+.atlas-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.atlas-destination {
+  margin-bottom: 14px;
+}
+.atlas-destination img {
+  width: 75px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 11px;
+}
+.atlas-destination span {
+  margin-right: auto;
+  font-size: 22px;
+}
+.atlas-destination small {
+  color: #c2d5e8;
+}
+.horizon .chapter .country-packages button:not(.fares button) {
+  font-size: 14px;
+  background: none;
+  padding: 0;
+  gap: 8px;
+  border: 0;
+  backdrop-filter: none;
+  color: var(--glow);
+}
+.horizon .chapter .country-packages button:not(.fares button):hover {
+  background: none;
+  color: white;
+}
+.horizon .chapter .country-packages button.country-fare:not(.fares button) {
+  border-radius: 0;
+  border-top: 1px solid var(--glass-line);
+  padding: 12px 0;
+  justify-content: space-between;
+  width: 100%;
+  color: var(--snow);
+}
+.country-fare b {
+  color: var(--gold);
+  margin-left: auto;
+  font-size: 17px;
+}
+.atlas-actions {
+  margin-top: 20px;
+}
+.horizon .chapter .atlas-actions button:not(.fares button) {
+  gap: 10px;
+  font-size: 14px;
+  padding: 12px 18px;
+}
+.engine .pop:has(.location-preview) {
+  width: 320px;
+  max-height: 395px;
+  padding: 10px;
+}
+.engine .pop:has(.location-preview) > input {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+.location-preview {
+  position: sticky;
+  top: 43px;
+  z-index: 2;
+  isolation: isolate;
+  background: #082846;
+  color: white;
+  overflow: hidden;
+  margin: 7px 0;
+  border-radius: 11px;
+  min-height: 104px;
+  display: flex;
+  padding: 14px;
+  align-items: end;
+}
+.location-preview .film {
+  z-index: -1;
+}
+.location-preview:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(0deg, #01162fef, transparent);
+}
+.location-preview div:last-child {
+  position: relative;
+  z-index: 1;
+  font-size: 18px;
+}
+.location-preview small {
+  color: #eaf4ff;
+}
+.engine .pop .option-city {
+  gap: 10px;
+  justify-content: start;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+}
+.engine .pop .option-city img {
+  width: 42px;
+  height: 31px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.option-city b {
+  margin-left: auto;
+  color: #607386;
+  font-size: 12px;
+}
+.option-city:is(:hover, :focus-visible) {
+  background: #e5f6ff;
+}
+.no-place {
+  padding: 13px;
+}
+.engine .pop:has(.location-preview) {
+  overscroll-behavior: contain;
+}
+.bottom.mobile .plan-dock {
+  color: var(--glow);
+  position: relative;
+}
+.plan-dock b {
+  position: absolute;
+  right: -10px;
+  top: 0;
+  background: #ffcb84;
+  border-radius: 30px;
+  color: #01233b;
+  min-width: 15px;
+  text-align: center;
+}
+@media (min-width: 1001px) {
+  .plan-dock {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  #root .plan-button {
+    display: none;
+  }
+  .horizon .atlas-trip {
+    flex-direction: column;
+  }
+  .horizon .atlas-copy {
+    width: min(100%, 560px);
+    max-width: none;
+    padding-right: 0;
+  }
+  .atlas-trip .globe-pick {
+    width: min(100%, 440px);
+    order: 0;
+  }
+  .engine .pop:has(.location-preview) {
+    max-width: 82vw;
+  }
+}
+@media (max-width: 690px) {
+  .engine .pop:has(.location-preview) {
+    max-height: 300px;
+  }
+  .location-preview {
+    min-height: 77px;
+    padding: 10px;
+  }
+  .horizon .chapter .atlas-actions button:not(.fares button) {
+    padding: 10px 14px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .atlas-copy .country-packages {
+    padding: 12px;
+  }
+  .atlas-destination img {
+    width: 51px;
+    height: 49px;
+  }
+  .atlas-destination span {
+    font-size: 17px;
+  }
+  .atlas-destination small {
+    font-size: 10px;
+  }
+  .country-fare b {
+    font-size: 15px;
+  }
+  .horizon .chapter .country-packages button:not(.fares button) {
+    font-size: 12px;
+  }
+  .atlas-actions {
+    gap: 7px;
+  }
+  .atlas-copy .fares > button:not(.primary) {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .horizon .chapter .atlas-actions button:not(.fares button) {
+    padding: 9px 10px;
+  }
+  .atlas-destination img {
+    display: none;
+  }
+}
+
+.globe-pick .world:not(.rendered) ~ small .drag-globe {
+  display: none;
+}
+.globe-pick .world.rendered ~ small .drag-globe {
+  display: inline;
+}
+@media (max-width: 1000px) {
+  .horizon .atlas-copy {
+    margin-top: 28px;
+  }
+  .results-page .result-head:after {
+    background: linear-gradient(108deg, #061c37f5, #041b368a 76%, #03193240);
+  }
+}
+@media (max-width: 360px) {
+  .idea-types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .add-place select {
+    font-size: 13px;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1649px) {
+  .plan-button {
+    padding: 10px;
+    right: clamp(9px, 2.75vw - 23px, 34px);
+  }
+  .plan-button span {
+    position: absolute;
+    right: 100%;
+    font-size: 13px;
+    white-space: nowrap;
+    opacity: 0;
+    background: #04182f;
+    padding: 8px 15px;
+    margin-right: 7px;
+    pointer-events: none;
+    border-radius: 24px;
+    transition: opacity 0.2s;
+  }
+  .plan-button:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1180px) {
+  .plan-button {
+    padding: 8px;
+    right: 7px;
+  }
+  .plan-button b {
+    right: 0;
+  }
+}

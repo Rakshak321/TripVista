@@ -1,0 +1,41 @@
+# TripVista
+
+Frontend travel simulator built with Vite, React and Tailwind. Use Node 22.12+ or 24. Run `npm ci` and `npm run dev`. Build with `npm run build` and check the build with `npm run preview`. A static host must return index.html for unknown routes.
+
+## Walkthrough
+
+- Search for a Delhi to Mumbai flight. Select a fare, book and test TRAVEL10, WELCOME500 or SUMMER15 in the cart.
+- Use Login / Create Account and choose Demo Login. Enter fictional traveller and contact data. Select Simulate payment failure, then retry. Download a receipt and open My Trips.
+- Choose Demo Admin from the login form for the admin dashboard. Charts use local bookings, so make a reservation before opening the dashboard to see booking trends. Changes are scoped to this browser.
+- With the development server running, run `npm test`. Playwright uses installed Chrome on Windows or /usr/bin/chromium on Linux. Set CHROME for a custom executable. Override the target with the URL environment variable.
+
+## Data and integration
+
+- model.jsx contains pricing, date helpers, initial records and persistence. data.json supplies inventory templates. Routes, photos, times, hotels, reviews, seat maps and fares are illustrative. Rates and weather use ExchangeRate-API and Open-Meteo. Maps use OpenStreetMap tiles. Live features need network access. Images are bundled from images.unsplash.com.
+- api.js supports an optional VITE_CATALOG_URL for a read-only catalogue. The endpoint should return a JSON object keyed by the eight service labels in model.jsx. Each value should be an array of records with name and positive INR price, or a DRF paginated object with results. Enable CORS for the frontend origin. A saved tv.db takes precedence over the initial catalogue. Test with a fresh browser profile.
+- Browser storage uses the tv. prefix. User profiles, traveller names and demographics, bookings, queries, reviews and dashboard edits can persist. Cart and wishlist are browser-wide. Only enter fictional data. Clear site storage to reset the demo.
+- Passwords, OTPs and bank credentials are never persisted. Authentication, resets, permissions, cancellations and payments are simulations. Django integration would require authenticated accounts, server-side permission checks, inventory validation, order and payment handling and persistent storage.
+- Hindi currently changes the main heading and search button. Visa guidance is a generic checklist with official links. Map markers indicate approximate destination centres. Inventory templates are reused across destinations and service combinations.
+
+## Open locally
+Extract the ZIP and double-click TripVista.html in Chrome or Edge. The demo uses hash routing and browser storage. Live weather, maps and rates need internet. Run npm run package with Python 3 installed to regenerate both downloads on Windows or Linux. The offline HTML contains photography and local animations. Streamed video layers are omitted to keep it portable.
+
+## Cinematic mode
+
+The first visit to the home page starts a skippable globe sequence. Subsequent visits use a short cut. Use the sliders in the hero or the language and currency menu to replay it, change quality or disable animation. Sound is synthesized locally and starts only after interaction. Escape skips the intro. Drag a globe to rotate it or use the destination buttons. Drag the aircraft window shade or focus it and press the arrow keys.
+
+Auto considers data saving, reduced motion, device capacity, viewport and measured frame times. High and Balanced enable muted clips and lazy Three.js scenes. Lite uses locally encoded pictures and SVG vehicles. When WebGL is unavailable the fallback preserves search, maps, seat selection and checkout. A reduced motion preference forces static presentation. Camera and animation work is suspended in hidden tabs. To inspect the 3D models on a slow computer, choose High manually.
+
+## Plan a trip
+
+- Hover over or focus a city in the search suggestions to see a preview. Select a globe marker or a country in Beyond borders to compare holiday packages.
+- Open the compass button on desktop or Plan in the phone navigation. Find ideas lists curated suggestions by interest. Add stops here, on a destination card, or from the globe. In My route, choose your starting point and date, then drag the grips or use the arrows to reorder destinations. The flight search uses your stay lengths to calculate travel dates.
+- The itinerary and lighting choices are saved in this browser and shared across demo profiles. Experience settings lets you choose Day or Night. Auto uses Day from 6 am until 6 pm in the device's local time.
+- After packaging, run npm run test:interactive for planner, globe, date, search and lighting checks in Chrome.
+
+## Implementation
+
+- src/config contains clip IDs and sample itineraries. MEDIA.md lists the footage and photography provenance. The destination clips, fares, card temperatures, aircraft seats and hotel walkthroughs are illustrative. Actual weather observations require a connection. Routes are drawn between approximate centres, not obtained from a directions service.
+- src/cinematic contains the shared intro, camera, 3D meshes, destination pages, audio, ticket and window interactions. The ten existing lazy category modules remain under src/components/animations. Their scene selection is configured in src/data/heroConfig.js. MP4 files and posters live in public/films. Aircraft, trains, buses and cars use procedural geometry.
+- The app uses browser storage only. Do not enter real contact or payment information. QR codes identify demo bookings locally and cannot be used to travel.
+- npm run build produces the normal static site. npm run package also includes offline HTML and source ZIP downloads in dist. Run npm run test:motion after packaging to exercise all tabs at 320, 390, 820 and 1440 pixels. npm run test:cinema exercises destination, map, signup, wishlist and accessibility flows, then samples Chrome frame rates at desktop and mobile viewport sizes. Mobile emulation is not a physical phone benchmark. To test the full checkout against a build in PowerShell, run $env:URL='https://tripvista.test/' before npm test.

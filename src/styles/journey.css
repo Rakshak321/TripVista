@@ -1,0 +1,687 @@
+.overline {
+  text-decoration: none;
+}
+.sky .scene-0 .sky-shade {
+  background:
+    linear-gradient(#001937cc, transparent 38%, #02172f45 53%, #04182f8c),
+    linear-gradient(90deg, #042141b3, #05264773 45%, transparent 77%),
+    radial-gradient(ellipse 34% 30% at 88% 31%, #ffac5059, transparent);
+}
+.hero-stage .sky .scenery {
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+}
+.landing .rail:not(.reviews) {
+  padding: 0;
+  box-shadow: none;
+  background: none;
+  margin-bottom: 45px;
+}
+.railhead {
+  margin-bottom: 20px;
+}
+.arrows .circle {
+  color: var(--ink);
+  box-shadow: none;
+  width: 39px;
+  height: 39px;
+}
+.arrows svg {
+  width: 19px;
+}
+.arrows .circle:hover {
+  background: var(--ink);
+  color: white;
+}
+.postcard,
+.chapter,
+.next-stop,
+.gallery,
+.result-head,
+.panorama,
+.reviews,
+.car-preview,
+.cabin,
+footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.postcard {
+  height: 342px;
+  border-radius: 19px;
+  background: #163450;
+}
+.open-card {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: white;
+  overflow: hidden;
+}
+.postcard .film,
+.chapter > .film,
+.next-stop > .film,
+.gallery .film,
+footer > .film,
+.result-head > .film,
+.panorama > .film {
+  z-index: -2;
+}
+.open-card:hover {
+  color: white;
+}
+.open-card:after,
+.chapter:after,
+.panorama:after,
+.next-stop:after,
+.result-head:after,
+footer:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    #061f3940,
+    transparent 26%,
+    #05142a03 35%,
+    #061327ef
+  );
+}
+.open-card .film {
+  transition: transform 1.3s;
+}
+.open-card:hover .film {
+  transform: scale(1.055);
+}
+.card-caption {
+  position: absolute;
+  bottom: 24px;
+  left: 22px;
+  text-shadow: 0 2px 4px #0004;
+}
+.card-caption span,
+.card-caption b,
+.temperature,
+.gallery-tools,
+.chapter button,
+.next-stop,
+.place-button,
+.preview-tap {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.card-caption span svg {
+  color: #ffcc59;
+}
+.card-caption h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 32px;
+  letter-spacing: -0.055em;
+  margin: 2px 0;
+}
+.card-caption h3 svg {
+  opacity: 0;
+}
+.open-card:hover h3 svg,
+.open-card:focus-visible h3 svg {
+  opacity: 1;
+  animation: pin 1s infinite alternate;
+}
+.temperature {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 6px 10px;
+  font-size: 13px;
+  backdrop-filter: blur(9px);
+  background: #00132955;
+  border-radius: 20px;
+}
+.card-caption b {
+  overflow: hidden;
+  max-height: 0;
+  color: var(--glow);
+  transition: 0.4s;
+}
+.open-card:hover b,
+.open-card:focus-visible b {
+  max-height: 50px;
+  margin-top: 10px;
+}
+.postcard .save {
+  top: 16px;
+  right: 16px;
+  border: none;
+}
+.preview-tap {
+  display: none;
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 3;
+  justify-content: center;
+  background: #041931a6;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  color: white;
+}
+.preview-tap svg {
+  width: 18px;
+}
+.postcard .preview-tap {
+  inset: 13px 62px auto auto;
+}
+.rollover {
+  border-radius: 12px;
+  z-index: 1;
+  pointer-events: none;
+}
+@media (hover: none) {
+  .preview-tap {
+    display: flex;
+  }
+}
+.chapter,
+.next-stop,
+.reviews {
+  padding: clamp(24px, 4vw, 70px);
+  border-radius: 24px;
+  color: white;
+  background: #061e37;
+  display: flex;
+  align-items: center;
+  min-height: 328px;
+}
+.chapter:after,
+.result-head:after,
+.next-stop:after {
+  background: linear-gradient(90deg, #061c37ed, #041b3696, transparent);
+}
+.chapter h2,
+.next-stop h2 {
+  font-size: clamp(34px, 4vw, 64px);
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+  margin: 10px 0 20px;
+}
+.chapter button {
+  font-size: 16px;
+}
+.chapter button:hover,
+.next-stop:hover {
+  color: var(--glow);
+}
+.atlas-trip .world {
+  position: absolute;
+  right: 5%;
+  height: 100%;
+  width: 40%;
+  z-index: 1;
+}
+.atlas-trip .stars {
+  z-index: -1;
+}
+.atlas-copy {
+  z-index: 2;
+  max-width: 52%;
+}
+.atlas-trip .fares {
+  margin-bottom: 22px;
+}
+.atlas-trip .fares button {
+  font-size: 13px;
+}
+.atlas-trip button[aria-pressed="true"] {
+  color: var(--ink);
+  background: white;
+}
+.landing .reviews {
+  display: block;
+  min-height: 0;
+  background:
+    linear-gradient(#010d23ce, #011433db), radial-gradient(#336276, #081329);
+}
+.reviews .tile {
+  border-color: #ffffff42;
+}
+.reviews p {
+  color: #dfedff;
+}
+.next-stop {
+  width: 100%;
+  min-height: 215px;
+}
+.panorama {
+  min-height: 74vh;
+  display: flex;
+  align-items: flex-end;
+  color: white;
+  margin-top: -66px;
+  padding-bottom: 60px;
+}
+.panorama h1 {
+  font-size: clamp(54px, 8vw, 128px);
+}
+.panorama .save {
+  position: static;
+}
+::view-transition-group(panorama) {
+  animation-duration: 0.65s;
+  animation-timing-function: cubic-bezier(0.23, 0.7, 0.25, 1);
+}
+.day {
+  border-left: 2px solid var(--blue);
+  padding: 6px 16px;
+  font-size: 17px;
+}
+.day b {
+  margin-right: 15px;
+  font-size: 13px;
+  color: var(--blue);
+}
+.gallery {
+  height: 355px;
+  border-radius: 20px;
+  background: #09213a;
+}
+.gallery .film {
+  animation: push 0.65s ease-out;
+}
+@keyframes push {
+  from {
+    transform: scale(1.1);
+    opacity: 0.45;
+  }
+}
+.gallery-tools {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #001c36ac;
+  backdrop-filter: blur(10px);
+  padding: 9px;
+  border-radius: 30px;
+  color: white;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 13px;
+}
+.gallery-tools button {
+  padding: 2px;
+}
+.gallery-tools svg {
+  width: 20px;
+}
+dialog:has(.expanded) {
+  width: 96vw;
+  max-width: 1600px;
+}
+dialog:has(.expanded) > .box {
+  padding: 0;
+}
+.expanded {
+  height: 89vh;
+}
+.result-head {
+  background: #072544;
+  color: white;
+  padding: 34px;
+}
+.result-head .strip {
+  padding-top: 24px;
+}
+.result-head .strip button {
+  background: white;
+  color: var(--ink);
+  min-width: 104px;
+}
+.route-4 {
+  border: 9px solid #31485c;
+  border-radius: 38px;
+  box-shadow: 0 0 0 4px #adc0cd;
+}
+.arrival {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: #fff;
+  animation: arrive 0.58s ease-out forwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.2);
+    visibility: hidden;
+  }
+}
+.arrive-0 {
+  background:
+    radial-gradient(ellipse at 10% 40%, white, transparent 66%),
+    radial-gradient(ellipse at 90% 70%, white, transparent 65%);
+}
+.arrive-1,
+.arrive-2 {
+  background: linear-gradient(
+    90deg,
+    #59392a,
+    #ecbf8d 49%,
+    transparent 50%,
+    #ecbf8d 51%,
+    #59392a
+  );
+  animation-name: doors;
+}
+@keyframes doors {
+  from {
+    opacity: 0.85;
+    transform: scaleX(0.99);
+  }
+  to {
+    transform: scaleX(60);
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.arrive-3 {
+  background: #00a5dc;
+  border-radius: 50% 46% 0 0;
+  animation-name: wave;
+}
+@keyframes wave {
+  from {
+    transform: translateY(15%) rotate(14deg);
+  }
+  to {
+    transform: translateY(105%);
+    visibility: hidden;
+  }
+}
+.arrive-4,
+.arrive-5 {
+  background: radial-gradient(circle, transparent 7%, #031326 12%);
+  animation-name: tunnel;
+}
+@keyframes tunnel {
+  to {
+    opacity: 0;
+    transform: scale(12);
+    visibility: hidden;
+  }
+}
+.arrive-6 {
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    #30ecffad,
+    transparent 60%
+  );
+  animation-name: road-glow;
+}
+@keyframes road-glow {
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100%;
+    visibility: hidden;
+  }
+}
+.cabin {
+  margin: auto;
+  padding: 24px;
+  background: #f0f5fb;
+  border: 3px solid #d5e1ee;
+  border-radius: 48px 48px 20px 20px;
+  text-align: center;
+  animation: unfold 0.4s;
+}
+.cabin .grid {
+  margin-top: 16px;
+  grid-template-columns: repeat(2, 49px) 72px 49px;
+}
+.cabin button:nth-child(4n + 3) {
+  margin-left: 23px;
+}
+.cabin button {
+  border-bottom: 5px solid #b6c9da;
+  border-radius: 9px;
+  background: white;
+  padding: 10px 0;
+}
+.cabin button.primary {
+  border-color: #0741ab;
+  animation: select-fare 0.4s;
+}
+.cabin button:disabled {
+  color: #58677c;
+  background: #bac8d6;
+}
+.car-preview {
+  background: radial-gradient(ellipse at center, #fff, #c3d4e6);
+  border-radius: 14px;
+  text-align: center;
+  padding: 15px;
+}
+.car-preview .stage {
+  height: 275px;
+}
+@media (max-width: 690px) {
+  .landing .railhead h2 {
+    font-size: 22px;
+  }
+  .arrows .circle {
+    width: 31px;
+    height: 31px;
+  }
+  .railhead .arrows {
+    gap: 5px;
+  }
+  .postcard {
+    height: 310px;
+  }
+  .chapter {
+    min-height: 260px;
+  }
+  .atlas-trip {
+    flex-direction: column;
+  }
+  .atlas-trip .world {
+    position: relative;
+    right: 0;
+    width: 100%;
+    height: 210px;
+  }
+  .atlas-copy {
+    max-width: 100%;
+  }
+  .result-head {
+    padding: 17px;
+  }
+  .result-head .line {
+    gap: 15px;
+    margin-bottom: 12px;
+  }
+  .gallery {
+    height: 255px;
+  }
+  .expanded {
+    height: 76vh;
+  }
+  .cabin {
+    padding: 15px 7px;
+  }
+  .cabin .grid {
+    grid-template-columns: repeat(2, 40px) 63px 40px;
+  }
+  .landing .rail:not(.reviews) {
+    margin-bottom: 30px;
+  }
+  .panorama {
+    min-height: 65vh;
+  }
+}
+/* Hide the underlying scene while the intro takes the stage. */
+.earth-intro {
+  pointer-events: auto;
+  overflow: hidden;
+}
+html:has(.earth-intro) .engine {
+  animation: none;
+}
+.still .packed .suitcase {
+  display: none;
+}
+.still .sparkles,
+.still .arrival {
+  display: none;
+}
+.cinema-controls button[aria-pressed="true"] {
+  color: white;
+}
+.sky .scene-0 .vehicle-stage:not(.rendered) {
+  mask-image: linear-gradient(
+    90deg,
+    #0005,
+    transparent 18%,
+    transparent 54%,
+    #000 66%
+  );
+}
+.scenery img,
+.scenery video {
+  backface-visibility: hidden;
+}
+@media (max-width: 690px) {
+  .feature h1 em {
+    text-shadow: 0 3px 12px #041831;
+  }
+  .sky .scene-0 .sky-shade {
+    background:
+      linear-gradient(#041628c9, transparent 58%, #03192fc9),
+      linear-gradient(90deg, #011f3ca9, #041b3255 62%, transparent);
+  }
+}
+
+@media (min-width: 1001px) and (max-width: 1100px) {
+  header .logo {
+    font-size: 24px;
+  }
+  header nav,
+  header .wrap {
+    gap: 11px;
+  }
+  .wrap .login {
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 691px) and (max-width: 900px) {
+  .engine .search {
+    position: relative;
+    bottom: auto;
+    right: auto;
+    margin: 16px 0 0 auto;
+  }
+  .form-body > .fares {
+    padding-right: 0;
+  }
+}
+@media (max-width: 350px) {
+  .landing .railhead h2 {
+    font-size: 19px;
+  }
+  .engine .fares > button:not(.primary) {
+    padding-inline: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-earth {
+    animation: none;
+  }
+}
+[data-quality="Lite"] .scenery,
+[data-quality="Lite"] .haze,
+[data-quality="Lite"] .stars {
+  animation: none;
+}
+[data-quality="Lite"] :is(.cinema-controls button, .temperature, .login) {
+  backdrop-filter: none;
+}
+
+.car-preview .stage:not(.rendered) svg {
+  position: absolute;
+  width: 50%;
+  left: 25%;
+  bottom: 48px;
+  z-index: 1;
+}
+.car-preview .stage:not(.rendered) img {
+  height: 100%;
+}
+.car-preview .stage:not(.rendered) + small .rotate-car {
+  display: none;
+}
+.earth-intro .orbit .mini-earth {
+  width: min(68vw, 64vh);
+  height: auto;
+}
+.earth-intro .orbit {
+  pointer-events: none;
+}
+.sky .vehicle-stage:not(.rendered) .ground {
+  top: 18px;
+}
+@media (max-width: 650px) {
+  .sky .vehicle-stage:not(.rendered) .ground {
+    top: 24px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .fields > .start:not(:has(+ .end)) {
+    grid-column: 1/-1;
+  }
+  .fields > .start:not(:has(+ .end)) > button {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .fields > .start:not(:has(+ .end)) > button span {
+    margin-right: auto;
+  }
+  .fields > .start:not(:has(+ .end)) {
+    min-height: 60px;
+  }
+  .engine .search {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .fields > .start:not(:has(+ .end)) > button {
+    gap: 6px;
+  }
+}
+.sky .scene-4 .vehicle-stage,
+.sky .scene-5 .vehicle-stage,
+.sky .scene-6 .vehicle-stage {
+  mask-image: linear-gradient(
+    90deg,
+    #0007,
+    transparent 18%,
+    #0002 30%,
+    black 55%
+  );
+}

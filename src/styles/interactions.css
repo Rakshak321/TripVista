@@ -1,0 +1,649 @@
+dialog:has(.auth-shell) {
+  width: min(870px, 94%);
+  max-height: 92vh;
+}
+dialog:has(.auth-shell) > .box {
+  padding: 0;
+}
+.auth-shell {
+  margin: 36px auto;
+  display: grid;
+  grid-template-columns: 46% 54%;
+  width: min(870px, 96%);
+  border-radius: 21px;
+  overflow: hidden;
+  box-shadow: 0 16px 60px #00183022;
+  background: white;
+}
+dialog .auth-shell {
+  width: 100%;
+  margin: 0;
+}
+.auth-shell form.auth {
+  padding: clamp(24px, 3vw, 42px);
+  width: 100%;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  animation: unfold 0.4s;
+}
+.auth-shell form.signup {
+  transform-origin: left;
+  animation: open-page 0.5s;
+}
+@keyframes open-page {
+  from {
+    transform: perspective(800px) rotateY(-36deg);
+    opacity: 0.1;
+  }
+}
+.air-window {
+  background: radial-gradient(
+    ellipse at 50% 55%,
+    #c9efff,
+    #6f879b 37%,
+    #162f46 70%,
+    #061733
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  color: white;
+  padding: 30px;
+}
+.air-window .line {
+  width: 85%;
+}
+.porthole {
+  height: 340px;
+  width: min(84%, 235px);
+  border: 9px solid #293d51;
+  border-radius: 49%/36%;
+  box-shadow:
+    0 0 0 4px #8395a6,
+    0 0 0 15px #2c425577,
+    0 0 50px #b8f0ff;
+  position: relative;
+  overflow: hidden;
+}
+.shade {
+  position: absolute;
+  width: 100%;
+  background: linear-gradient(90deg, #72889b, #bdcddb, #62798e);
+  box-shadow: 0 6px 15px #071e3391;
+  min-height: 30px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.shade:after {
+  content: "";
+  position: absolute;
+  bottom: 9px;
+  width: 38px;
+  left: calc(50% - 19px);
+  height: 6px;
+  background: #465c71;
+  border-radius: 8px;
+}
+.floating {
+  position: relative;
+}
+.floating span {
+  position: absolute;
+  top: 11px;
+  left: 12px;
+  color: #536780;
+  transition: 0.2s;
+  pointer-events: none;
+}
+.floating input::placeholder {
+  color: transparent;
+}
+.floating input:focus + span,
+.floating input:not(:placeholder-shown) + span {
+  top: -10px;
+  background: white;
+  color: var(--blue);
+  font-size: 11px;
+  padding-inline: 5px;
+}
+.auth input:focus {
+  box-shadow: 0 0 0 4px #0399f522;
+}
+.auth input:user-invalid {
+  border-color: #e55242;
+  animation: shake 0.3s;
+}
+@keyframes shake {
+  33% {
+    translate: 3px;
+  }
+  66% {
+    translate: -3px;
+  }
+}
+.welcome-pass {
+  padding: 26px;
+  border: 2px dashed #61baf4;
+  border-radius: 14px;
+}
+.basket-ticket {
+  position: relative;
+  overflow: hidden;
+}
+.basket-ticket .banner {
+  border-radius: 14px;
+  height: 180px;
+}
+.basket-ticket .fares {
+  padding-top: 18px;
+  border-top: 2px dashed #c6d7e3;
+}
+.basket-ticket:after,
+.basket-ticket:before {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: #f6f8fb;
+  bottom: 70px;
+  left: -13px;
+  width: 26px;
+  height: 26px;
+}
+.basket-ticket:after {
+  left: auto;
+  right: -13px;
+}
+.undo {
+  margin-bottom: 15px;
+}
+.suitcase {
+  width: 116px;
+  height: 78px;
+  background: repeating-linear-gradient(
+    90deg,
+    #e2843c 0 14px,
+    #f0a559 14px 18px
+  );
+  border-radius: 12px;
+  border: 5px solid #954823;
+  position: relative;
+  margin: 64px auto 16px;
+  isolation: isolate;
+}
+.suitcase div {
+  position: absolute;
+  inset: -50px -4px 94%;
+  background: #472d28;
+  border: 7px solid #9f582e;
+  border-radius: 13px 13px 0 0;
+  transform-origin: bottom;
+  transform: perspective(180px) rotateX(22deg);
+  z-index: -2;
+}
+.suitcase i {
+  position: absolute;
+  width: 71px;
+  height: 40px;
+  top: -27px;
+  left: 18px;
+  background: linear-gradient(90deg, white 70%, #2b98d8 70%);
+  rotate: 9deg;
+  animation: pack 2s infinite alternate;
+}
+.suitcase b {
+  position: absolute;
+  top: 21px;
+  left: 40px;
+  background: #0367bd;
+  border: 2px solid white;
+  color: white;
+  padding: 3px;
+  border-radius: 50%;
+}
+@keyframes pack {
+  from {
+    translate: 0 -12px;
+  }
+  to {
+    translate: 3px 13px;
+  }
+}
+header .cart {
+  position: relative;
+}
+header .cart > b {
+  position: absolute;
+  background: #1384fd;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  top: -8px;
+  left: 10px;
+  font-size: 10px;
+  color: white;
+}
+header .suitcase {
+  display: none;
+  position: absolute;
+  top: -6px;
+  left: -47px;
+  margin: 0;
+  scale: 0.35;
+}
+header .packed .suitcase {
+  display: block;
+  animation: open-case 1.4s both;
+}
+@keyframes open-case {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  35%,
+  75% {
+    opacity: 1;
+    transform: translateY(100px);
+  }
+}
+.flying-photo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 65px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  z-index: 120;
+  pointer-events: none;
+}
+.check-route {
+  display: flex;
+  position: relative;
+  justify-content: space-between;
+  margin: 24px auto;
+  padding-top: 26px;
+  font-size: 14px;
+}
+.check-route b {
+  width: 20%;
+  text-align: center;
+  color: #61728d;
+}
+.check-route b[aria-current] {
+  color: var(--blue);
+}
+.track {
+  position: absolute;
+  top: 0;
+  left: 10%;
+  width: 80%;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--blue) var(--progress),
+    #d8dfea var(--progress)
+  );
+}
+.track svg {
+  position: absolute;
+  top: 0;
+  left: var(--progress);
+  transform: translate(-50%, -50%);
+  color: var(--blue);
+  background: white;
+  box-shadow: 0 3px 9px #102b5221;
+  transition: left 0.55s;
+  border-radius: 50%;
+  width: 39px;
+  height: 39px;
+  padding: 8px;
+}
+.checkpoint,
+.confirmation,
+.journal {
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  isolation: isolate;
+  background: #08274b;
+  color: white;
+  padding: 28px;
+  margin-bottom: 20px;
+}
+:is(.checkpoint, .confirmation, .journal) > .film {
+  z-index: -1;
+  opacity: 0.38;
+}
+.checkpoint {
+  animation: unfold 0.34s;
+}
+.confirmation {
+  text-align: center;
+  padding-block: 44px;
+}
+.confirmation svg {
+  margin: 0 auto 14px;
+  color: #7cffcb;
+  animation: unfold 0.5s;
+}
+.sparkles i {
+  height: 10px;
+  width: 5px;
+  background: #74faff;
+  position: absolute;
+  top: -12px;
+  animation: celebrate 2s ease-out both;
+}
+.sparkles i:nth-child(odd) {
+  background: #ffbd57;
+}
+@keyframes celebrate {
+  to {
+    transform: translateY(300px) rotate(420deg);
+    opacity: 0;
+  }
+}
+.boarding-pass {
+  border: 1px solid #bed3ed;
+  overflow: hidden;
+  border-radius: 20px;
+  animation: unfold 0.7s 0.18s both;
+  break-inside: avoid;
+}
+.pass-head,
+.pass-body,
+.passenger,
+.flight-code,
+.journal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pass-head {
+  background: #082745;
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  padding: 15px 26px;
+  font-weight: 700;
+  color: white;
+}
+.pass-head span {
+  font-size: 12px;
+  color: var(--glow);
+  letter-spacing: 0.09em;
+}
+.pass-main,
+.stub {
+  padding: 26px;
+}
+.pass-main {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stub {
+  border-left: 2px dashed #d1e0ee;
+  text-align: center;
+}
+.stub img {
+  width: 106px;
+  margin: 18px auto;
+}
+.flight-code {
+  font-size: 36px;
+  letter-spacing: -0.045em;
+  gap: 29px;
+}
+.flight-code i {
+  height: 1px;
+  border-top: 2px dotted var(--blue);
+  flex: 1;
+}
+.flight-code svg {
+  margin-top: -13px;
+  background: white;
+  color: var(--blue);
+  animation: takeoff 1.5s 0.4s both;
+}
+@keyframes takeoff {
+  to {
+    margin-left: calc(100% - 24px);
+  }
+}
+.passenger {
+  padding-block: 12px;
+}
+.stamp {
+  display: inline-block;
+  border: 3px double #047b76;
+  padding: 9px 16px;
+  transform: rotate(-7deg);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 13px;
+  font-weight: 700;
+  color: #047b76;
+  border-radius: 6px;
+  animation: imprint 0.36s 0.67s both;
+}
+@keyframes imprint {
+  from {
+    scale: 1.8;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+.journal {
+  min-height: 240px;
+}
+.journal .stage {
+  width: 46%;
+  height: 218px;
+}
+.journal :is(p, small) {
+  color: white;
+}
+.memory {
+  position: relative;
+  overflow: hidden;
+}
+.memory img {
+  width: 132px;
+  height: 98px;
+  object-fit: cover;
+}
+.memory .stamp {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  background: white;
+  font-size: 11px;
+}
+footer {
+  margin-top: 52px;
+  padding-top: 64px;
+}
+footer:before {
+  background: linear-gradient(#0415315c, #03132ada 57%, #051627);
+  animation: dusk 20s infinite alternate;
+}
+@keyframes dusk {
+  to {
+    background-color: #021021a3;
+  }
+}
+.sunset {
+  margin-bottom: 62px;
+  color: white;
+}
+.sunset h2 {
+  font:
+    italic 600 clamp(34px, 4.3vw, 62px)/1.3 "Playfair Display",
+    serif;
+  margin: 20px 0;
+}
+.back-up {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.back-up:hover svg {
+  transform: translate(4px, -8px);
+  transition: 0.4s;
+}
+.homebound,
+.sailing {
+  position: absolute;
+  z-index: -1;
+  animation: evening 40s linear infinite;
+  top: 7%;
+  left: 0;
+}
+.sailing {
+  top: 40%;
+  left: 55%;
+  animation-duration: 130s;
+}
+@keyframes evening {
+  to {
+    transform: translateX(100vw);
+  }
+}
+.detour {
+  min-height: 73vh;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  background:
+    radial-gradient(
+      ellipse 100% 48% at 64% 111%,
+      #a95026 72%,
+      transparent 72.3%
+    ),
+    radial-gradient(ellipse 75% 39% at 1% 103%, #da8840 95%, transparent 95.5%),
+    linear-gradient(#ffeece, #ffc984);
+  text-align: center;
+}
+.detour h1 {
+  font-size: clamp(30px, 4vw, 58px);
+}
+.detour svg:first-child {
+  animation: spin 9s linear infinite;
+}
+.lost {
+  position: absolute;
+  bottom: 9%;
+  left: 0;
+  animation: evening 19s infinite;
+}
+@media (max-width: 700px) {
+  .auth-shell {
+    display: block;
+  }
+  .porthole {
+    height: 118px;
+    width: 95px;
+    border-width: 5px;
+  }
+  .air-window {
+    padding: 15px;
+    gap: 5px;
+  }
+  .air-window .line {
+    width: 95%;
+    font-size: 12px;
+  }
+  .auth-shell .line {
+    font-size: 13px;
+  }
+  .check-route {
+    font-size: 10px;
+  }
+  .pass-body {
+    display: block;
+  }
+  .pass-head,
+  .pass-main,
+  .stub {
+    padding: 15px;
+  }
+  .stub {
+    border: 0;
+    border-top: 2px dashed #d1e0ee;
+  }
+  .pass-head span {
+    font-size: 9px;
+  }
+  .passenger {
+    font-size: 12px;
+  }
+  .journal {
+    padding: 14px;
+    min-height: 185px;
+  }
+  .journal .stage {
+    height: 160px;
+  }
+  .confirmation {
+    padding: 18px;
+  }
+  .flight-code {
+    font-size: 28px;
+    gap: 14px;
+  }
+  .basket-ticket .fares {
+    gap: 4px;
+  }
+}
+@media print {
+  .receipt .check-route,
+  .confirmation .film,
+  .sparkles {
+    display: none;
+  }
+  .receipt .box {
+    box-shadow: none;
+    padding: 0;
+  }
+  .pass-head,
+  .confirmation,
+  .pass-head span {
+    background: white;
+    color: #102a48;
+  }
+  .stamp,
+  .boarding-pass {
+    animation: none;
+  }
+}
+
+.complete .track svg {
+  animation: gate 0.9s ease-out;
+}
+@keyframes gate {
+  0% {
+    left: 50%;
+  }
+  50%,
+  75% {
+    left: 75%;
+  }
+  to {
+    left: 100%;
+  }
+}
+.earth-intro button {
+  bottom: 12%;
+}

@@ -1,0 +1,93 @@
+import { lazy } from "react";
+import { img } from "../../model.jsx";
+export const timing = {
+  scene: 0.7,
+  form: 0.3,
+  icon: 0.35,
+  line: 0.25,
+  button: 0.15,
+  menu: 0.2,
+  heading: 0.45,
+};
+export const heroConfig = [
+  [
+    "Where to next?",
+    3,
+    "47%",
+    18,
+    () => import("../components/animations/FlightScene.jsx"),
+  ],
+  [
+    "Stay Somewhere Extraordinary.",
+    5,
+    "54%",
+    0,
+    () => import("../components/animations/HotelScene.jsx"),
+  ],
+  [
+    "Escape Into Your Own Paradise.",
+    19,
+    "49%",
+    0,
+    () => import("../components/animations/VillaScene.jsx"),
+  ],
+  [
+    "Collect Moments, Discover the World.",
+    24,
+    "31%",
+    0,
+    () => import("../components/animations/HolidayScene.jsx"),
+  ],
+  [
+    "Every Window Tells a Story.",
+    1,
+    "48%",
+    14,
+    () => import("../components/animations/TrainScene.jsx"),
+  ],
+  [
+    "The Road Is Calling.",
+    20,
+    "52%",
+    15,
+    () => import("../components/animations/BusScene.jsx"),
+  ],
+  [
+    "Your City. Your Journey. Your Way.",
+    21,
+    "56%",
+    12,
+    () => import("../components/animations/CabScene.jsx"),
+  ],
+  [
+    "Feel More Alive.",
+    23,
+    "46%",
+    0,
+    () => import("../components/animations/AdventureScene.jsx"),
+  ],
+  [
+    "Your Passport to New Possibilities.",
+    22,
+    "53%",
+    0,
+    () => import("../components/animations/VisaScene.jsx"),
+  ],
+  [
+    "Travel Worldwide, Spend Confidently.",
+    null,
+    "50%",
+    0,
+    () => import("../components/animations/CurrencyScene.jsx"),
+  ],
+].map(([heading, photo, position, duration, load], index) => ({
+  index,
+  photo,
+  heading,
+  background: photo ? img(photo) : null,
+  position,
+  duration,
+  load,
+  Scene: lazy(load),
+  timing,
+}));

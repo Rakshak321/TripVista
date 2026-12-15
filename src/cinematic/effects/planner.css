@@ -1,0 +1,398 @@
+.plan-button {
+  position: fixed;
+  z-index: 18;
+  right: max(15px, 2.2vw);
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #eefeff;
+  padding: 12px 19px 12px 13px;
+  border-radius: 99px;
+  background: linear-gradient(115deg, #0a435c, #062341);
+  box-shadow:
+    0 8px 28px #010f2f55,
+    0 1px 1px #e1fdff34 inset;
+  border: 1px solid #89e8ff8e;
+}
+.plan-button svg {
+  color: #81faff;
+  transition: transform 0.55s;
+}
+.plan-button:hover svg {
+  transform: rotate(38deg);
+}
+.plan-button:hover {
+  color: white;
+  background: #125274;
+}
+.plan-button b {
+  position: absolute;
+  right: -4px;
+  top: -6px;
+  min-width: 19px;
+  padding: 1px 5px;
+  background: #ffc77c;
+  color: #092c47;
+  border-radius: 20px;
+  font-size: 11px;
+}
+body:has(.pop) .plan-button {
+  visibility: hidden;
+}
+dialog:has(.planner) {
+  width: min(540px, 96vw);
+  background: #081f33;
+  max-height: 92dvh;
+}
+dialog:has(.planner) > .box {
+  padding: 0;
+  background: transparent;
+}
+dialog:has(.planner) .close {
+  color: white;
+  background: #ffffff19;
+  top: 18px;
+  right: 18px;
+}
+dialog:has(.planner)::backdrop {
+  background: #001027aa;
+  backdrop-filter: blur(4px);
+}
+.planner {
+  color: #f1f6fc;
+  background:
+    radial-gradient(ellipse at 10% 0, #144662, transparent 60%), #071d33;
+}
+.planner small,
+.planner p {
+  color: #c4dbea;
+}
+.planner button:hover:not(.primary) {
+  color: #91f8ff;
+}
+.planner :is(input, select) {
+  color: #132f43;
+  color-scheme: light;
+}
+.planner :is(input, select):focus {
+  outline-color: #56cfee;
+}
+.planner label {
+  font-size: 14px;
+}
+.planner label :is(input, select) {
+  margin-top: 5px;
+}
+.planner-top {
+  padding: 20px 25px 0;
+}
+.planner-top > div,
+.idea-types,
+.add-place,
+.idea-list article,
+.idea-info,
+.plan-stop,
+.add-stop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.planner-top > div:first-child svg {
+  color: var(--aqua);
+}
+.planner-top h2 {
+  font-size: 25px;
+  letter-spacing: -0.045em;
+}
+.planner-top .plan-tabs {
+  margin-top: 19px;
+  border-bottom: 1px solid #ffffff38;
+  gap: 25px;
+}
+.plan-tabs button {
+  padding-bottom: 11px;
+  border-bottom: 2px solid transparent;
+  color: #d1dded;
+}
+.plan-tabs button[aria-pressed="true"] {
+  border-color: var(--aqua);
+  color: var(--aqua);
+}
+.plan-tabs b {
+  display: inline-block;
+  font-size: 11px;
+  background: #aafaff24;
+  border-radius: 10px;
+  min-width: 20px;
+  text-align: center;
+  margin-left: 3px;
+}
+.plan-content {
+  padding: 19px 25px 9px;
+  display: grid;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.plan-content h3 {
+  font-size: 22px;
+}
+.idea-types {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.idea-types button,
+.add-place button,
+.add-stop {
+  border: 1px solid #dbfaff4d;
+  background: #ffffff0d;
+  border-radius: 22px;
+  color: white;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+.idea-types button[aria-pressed="true"] {
+  background: #7aeaf3;
+  color: #03233d !important;
+}
+.idea-list,
+.plan-stops {
+  display: grid;
+  gap: 9px;
+  animation: unfold 0.3s;
+}
+.idea-list article,
+.plan-stop {
+  border-radius: 14px;
+  background: #ffffff0b;
+  padding: 8px;
+  box-shadow: inset 0 0 0 1px #ffffff1c;
+}
+.idea-info {
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+}
+.idea-info img {
+  width: 100px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.idea-info b {
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+}
+.idea-info small:last-child {
+  color: #ffce86;
+}
+.idea-add {
+  background: #ffffff16;
+  color: #aaf9ff;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  margin-right: 4px;
+}
+.idea-add svg {
+  width: 20px;
+}
+.plan-note {
+  font-size: 12px;
+  color: #adc8db;
+  text-align: center;
+  padding: 4px 14px 18px;
+}
+.origin-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.origin-row label {
+  min-width: 0;
+}
+.planner .origin-row :is(input, select) {
+  height: 42px;
+}
+.add-place button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  padding: 10px 12px;
+}
+.route-trace {
+  background: radial-gradient(ellipse at 50% 80%, #125076, #03192f);
+  border: 1px solid #6adbf536;
+  overflow: hidden;
+  border-radius: 14px;
+  color: white;
+}
+.route-trace svg {
+  width: 100%;
+  height: auto;
+  max-height: 205px;
+  display: block;
+}
+.route-trace path {
+  animation: trace-itinerary 0.65s ease both;
+}
+@keyframes trace-itinerary {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.route-trace > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: center;
+  padding: 6px;
+  font-size: 12px;
+  background: #00152c66;
+}
+.plan-stop {
+  gap: 3px;
+  padding: 6px;
+}
+.plan-stop.grabbed {
+  opacity: 0.62;
+}
+.plan-stop.receiving {
+  box-shadow: inset 0 0 0 1px var(--aqua);
+}
+.plan-stop .grip {
+  cursor: grab;
+  touch-action: none;
+  padding: 10px 4px;
+  color: #b6e6fa;
+  user-select: none;
+}
+.plan-stop .stop-name {
+  flex: 1;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.plan-stop button:not(.stop-name) {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 38px;
+}
+.plan-stop button svg {
+  width: 17px;
+}
+.plan-stop select {
+  max-width: 100px;
+  font-size: 13px;
+  padding: 6px;
+}
+.add-stop {
+  backdrop-filter: blur(12px);
+  font-size: 14px;
+  padding: 12px 15px !important;
+  background: #00243ba8;
+}
+.add-stop:hover {
+  color: var(--glow);
+}
+.pin-stop {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 61px;
+  right: 16px;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  background: #081c3696;
+  color: white;
+  border: 1px solid #fff7;
+  transition: 0.2s;
+}
+.pin-stop:hover {
+  background: #0c5770;
+  color: white;
+}
+@media (max-width: 1000px) {
+  .plan-button {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    right: 12px;
+    padding: 11px;
+  }
+  .plan-button span {
+    display: none;
+  }
+}
+@media (max-width: 690px) {
+  .plan-button {
+    padding: 9px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    right: 10px;
+  }
+  .plan-button svg {
+    width: 22px;
+    height: 22px;
+  }
+  .planner-top,
+  .plan-content {
+    padding-inline: 15px;
+  }
+  .plan-content {
+    gap: 12px;
+  }
+  .idea-info img {
+    width: 71px;
+    height: 74px;
+  }
+  .idea-list article,
+  .idea-info {
+    gap: 8px;
+  }
+  .idea-types button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .plan-stop {
+    padding: 5px 3px;
+    gap: 1px;
+  }
+  .plan-stop button:not(.stop-name) {
+    width: 26px;
+  }
+  .plan-stop select {
+    width: 80px;
+    font-size: 12px;
+    padding: 6px 2px;
+  }
+  .plan-stop .grip {
+    padding: 10px 2px;
+  }
+  .plan-stop .stop-name {
+    font-size: 13px;
+  }
+  .plan-stop small {
+    font-size: 10px;
+  }
+  .planner .origin-row input {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .idea-add {
+    width: 30px;
+    height: 30px;
+    margin-right: 0;
+  }
+  .idea-info b {
+    font-size: 15px;
+  }
+}
+@media print {
+  .plan-button {
+    display: none;
+  }
+}
