@@ -43,16 +43,16 @@ function Admin() {
     M(
       <form
         className="stack"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           let item = { ...schema };
           for (let [f, v] of new FormData(e.target))
             item[f] = typeof schema[f] === "number" ? +v : v;
-          update(
+          const saved = await update(
             key,
             x ? list.map((y) => (y === x ? item : y)) : [item, ...list],
           );
-          M(null);
+          if (saved) M(null);
         }}
       >
         <h3>{key}</h3>

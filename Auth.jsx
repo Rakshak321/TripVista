@@ -12,6 +12,12 @@ import {
   signIn,
 } from "./src/accountStore";
 import { signInWithGoogle } from "./src/firebaseAuth";
+import { backendEnabled } from "./api";
+import {
+  loginBackend,
+  registerBackend,
+  resetBackendPassword,
+} from "./src/backendAuth";
 
 const destinations = {
   "list-property": "list your property",
@@ -87,7 +93,7 @@ export function Auth({ initial = "login" }) {
   }
 
   async function beginGoogleSignIn() {
-    if (busy) return;
+    if (busy || backendEnabled) return;
     setBusy(true);
     try {
       const identity = await signInWithGoogle();
@@ -111,26 +117,37 @@ export function Auth({ initial = "login" }) {
     setBusy(true);
     try {
       if (forgot) {
-        await resetPassword(fields.contact, fields.code, fields.password);
+        if (backendEnabled)
+          await resetBackendPassword(
+            fields.contact,
+            fields.code,
+            fields.password,
+          );
+        else await resetPassword(fields.contact, fields.code, fields.password);
         switchMode("login");
         toast.success("Password updated. Log in to continue.");
         return;
       }
-      const access = googleIdentity
-        ? googleIdentity.existing
-          ? await signIn(googleIdentity.email, fields.password)
-          : await createAccount(
-              {
-                name: googleIdentity.name,
-                contact: googleIdentity.email,
-                phone: fields.phone,
-                password: fields.password,
-              },
-              false,
-            )
-        : signup || demo
-          ? await createAccount(fields, demo)
-          : await signIn(fields.contact, fields.password);
+      const access =
+        backendEnabled && !demo
+          ? signup
+            ? await registerBackend(fields)
+            : await loginBackend(fields.contact, fields.password)
+          : googleIdentity
+            ? googleIdentity.existing
+              ? await signIn(googleIdentity.email, fields.password)
+              : await createAccount(
+                  {
+                    name: googleIdentity.name,
+                    contact: googleIdentity.email,
+                    phone: fields.phone,
+                    password: fields.password,
+                  },
+                  false,
+                )
+            : signup || demo
+              ? await createAccount(fields, demo)
+              : await signIn(fields.contact, fields.password);
       login(access, !!fields.remember, signup);
       if (!loc.state?.wish)
         toast.success(signup ? "Account created" : "Signed in");
@@ -185,7 +202,9 @@ export function Auth({ initial = "login" }) {
                 ? "Enter the recovery code saved from Account Settings on this device."
                 : signup
                   ? "Use fictional details. Save your recovery code from Account Settings after signing up."
-                  : "Travel simulator · Use fictional details. Accounts are saved in this browser."}
+                  : backendEnabled
+                    ? "Travel simulator · Use fictional details. Your account is stored by the TripVista backend."
+                    : "Travel simulator · Use fictional details. Accounts are saved in this browser."}
           </small>
           {googleIdentity && (
             <div className="google-account">
@@ -368,7 +387,7 @@ export function Auth({ initial = "login" }) {
                     ? "Reset password"
                     : "Login"}
           </button>
-          {!googleIdentity && !forgot && (
+          {!backendEnabled && !googleIdentity && !forgot && (
             <>
               <div className="auth-divider">
                 <span>or</span>

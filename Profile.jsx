@@ -237,14 +237,14 @@ function Account() {
                     ))}
                   {status(r) === "Upcoming Trips" && r.start > plus(0) && (
                     <button
-                      onClick={() =>
+                      onClick={async () =>
                         confirm("Cancel this demo booking?") &&
-                        update(
+                        (await update(
                           "Bookings",
                           db.Bookings.map((x) =>
                             x === r ? { ...r, status: "Cancelled" } : x,
                           ),
-                        )
+                        ))
                       }
                     >
                       Cancel booking

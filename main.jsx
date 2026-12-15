@@ -27,6 +27,7 @@ import toast, { Toaster } from "react-hot-toast";
 import "swiper/css";
 import "react-datepicker/dist/react-datepicker.css";
 import { api, loadCatalog } from "./api";
+import { backendEnabled } from "./api";
 import data from "./data.json";
 import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
@@ -76,6 +77,7 @@ import "./src/styles/vista.css";
 import "./src/styles/forms.css";
 import { restoreSession } from "./src/accountStore";
 import { useTravelData } from "./src/useTravelData";
+import { restoreBackendSession } from "./src/backendAuth";
 const ListProperty = React.lazy(() =>
   import("./Property.jsx").then(({ ListProperty }) => ({
     default: ListProperty,
@@ -118,15 +120,8 @@ function App({ initialSession }) {
   const daylight = useDaylight();
   const cinematic = useCinematicScene();
   const [intro, show] = useState(() =>
-    cinematic.off || location.hash.length > 2
-      ? null
-      : localStorage.getItem("tv.visited")
-        ? "short"
-        : "full",
+    cinematic.off || location.hash.length > 2 ? null : "full",
   );
-  useEffect(() => {
-    localStorage.setItem("tv.visited", "1");
-  }, []);
   let [currency, cur] = saved("currency", "INR"),
     [fx, F] = useState(rates),
     [updated, D] = useState("Offline sample rates"),
@@ -474,18 +469,22 @@ function Header() {
   );
 }
 function Query() {
-  let { db, update, nav } = useApp();
+  let { submitContactQuery, nav } = useApp();
   return (
     <form
       className="box auth stack"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        update("Contact Queries", [
-          ...db["Contact Queries"],
-          { name: e.target.titleField.value, text: e.target.details.value },
-        ]);
-        nav("/");
-        toast.success("Demo request saved");
+        try {
+          await submitContactQuery({
+            name: e.target.titleField.value,
+            text: e.target.details.value,
+          });
+          nav("/");
+          toast.success("Support request saved");
+        } catch {
+          toast.error("Could not save your support request. Try again.");
+        }
       }}
     >
       <h3>Contact support</h3>
@@ -580,7 +579,12 @@ loadCatalog(seed)
   })
   .then(async (catalog) => {
     Object.assign(seed, catalog);
-    const initialSession = await restoreSession();
+    const initialSession = backendEnabled
+      ? await restoreBackendSession().catch((error) => {
+          toast.error(error.message);
+          return null;
+        })
+      : await restoreSession();
     createRoot(document.getElementById("root")).render(
       <HashRouter>
         <App initialSession={initialSession} />

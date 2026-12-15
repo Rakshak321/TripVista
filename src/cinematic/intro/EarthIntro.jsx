@@ -1,23 +1,14 @@
 import React, { useEffect, useRef } from "react";
 import { Plane, ChevronsRight } from "lucide-react";
 import Stage from "../camera/Stage";
-import { useMotionState } from "../../hooks/useHeroAnimation";
 import { img } from "../../../model";
 export default function EarthIntro({ full, close }) {
-  const { lite } = useMotionState(),
-    ref = useRef();
+  const ref = useRef();
   useEffect(() => {
     const skip = (e) => {
-      if (
-        e.type === "hashchange" ||
-        e.key === "Escape" ||
-        e.key === "Tab" ||
-        e.type === "wheel" ||
-        e.type === "touchmove"
-      )
-        close();
+      if (e.type === "hashchange" || e.key === "Escape") close();
     };
-    const events = ["keydown", "wheel", "touchmove", "hashchange"];
+    const events = ["keydown", "hashchange"];
     events.forEach((k) => window.addEventListener(k, skip));
     return () => events.forEach((k) => window.removeEventListener(k, skip));
   }, []);
@@ -26,10 +17,7 @@ export default function EarthIntro({ full, close }) {
       ref={ref}
       className="earth-intro"
       style={{
-        "--time":
-          (full && !lite && !matchMedia("(max-width: 690px)").matches
-            ? "5.6"
-            : "2.35") + "s",
+        "--time": (full ? "5.6" : "2.35") + "s",
         "--view": "url(" + img(3) + ")",
       }}
       onAnimationEnd={(e) => {

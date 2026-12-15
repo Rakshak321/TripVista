@@ -181,21 +181,21 @@ function Checkout() {
     total = sum(cart, db, coupon).Total,
     lock = useRef(false);
   if (!cart.length) return <Basket />;
-  function submit(d) {
+  async function submit(d) {
     if (cart.some((p) => p.start < plus(0)))
       return toast.error("Update expired dates in cart");
     if (step < 3) return N(step + 1);
     if (lock.current) return;
     lock.current = true;
     B(true);
-    queueMicrotask(() => {
+    if (fail) {
       B(false);
-      if (fail) {
-        lock.current = false;
-        F(false);
-        E(true);
-        return toast.error("Demo payment failed");
-      }
+      lock.current = false;
+      F(false);
+      E(true);
+      return toast.error("Demo payment failed");
+    }
+    try {
       let id = "TV" + crypto.randomUUID().slice(0, 8).toUpperCase(),
         record = {
           id,
@@ -209,11 +209,17 @@ function Checkout() {
           status: "Confirmed",
           travellers: d.people,
         };
-      update("Bookings", [record, ...db.Bookings]);
+      if (!(await update("Bookings", [record, ...db.Bookings])))
+        throw new Error("Could not save this booking.");
       C([]);
       K("");
       nav("/receipt/" + id, { replace: true });
-    });
+    } catch (error) {
+      toast.error(error.message || "Could not save this booking.");
+    } finally {
+      B(false);
+      lock.current = false;
+    }
   }
   return (
     <main className="body wrap">

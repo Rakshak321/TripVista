@@ -23,14 +23,21 @@ async function open(width, quality) {
   });
   await page.addInitScript((q) => {
     if (q) localStorage.setItem("tv.quality", JSON.stringify(q));
+    localStorage.setItem("tv.visited", "1");
   }, quality);
   await mount(page);
   await page.goto("https://tripvista.test/", { waitUntil: "domcontentloaded" });
+  const intro = page.locator(".earth-intro");
+  await intro.waitFor();
+  page.introDuration = await intro.evaluate((el) =>
+    parseFloat(getComputedStyle(el).animationDuration),
+  );
   await page.locator(".engine").waitFor();
   return page;
 }
 async function performanceCheck(width) {
   const p = await open(width);
+  assert.equal(p.introDuration, 5.6);
   await p.locator(".earth-intro").waitFor({ state: "detached" });
   await p.waitForTimeout(3700);
   console.log(
@@ -64,7 +71,9 @@ async function flows() {
   const p = await open(1280, "Lite");
   const click = (title) => p.getByText(title, { exact: true }).first().click();
   const close = () => p.locator("dialog .close").click();
-  await p.locator(".earth-intro").waitFor({ state: "detached" });
+  const intro = p.locator(".earth-intro");
+  assert.equal(p.introDuration, 5.6);
+  await intro.waitFor({ state: "detached" });
   await p.getByLabel("Next scene").click();
   assert.equal(await p.locator(".from strong").innerText(), "Delhi");
   await p.locator(".route-button").click();

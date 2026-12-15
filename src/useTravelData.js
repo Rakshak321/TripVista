@@ -15,6 +15,8 @@ import {
   saveProfile,
   submitProperty,
 } from "./accountStore";
+import { api, backendEnabled, clearBackendTokens } from "../api";
+import { rememberBackendSession } from "./backendAuth";
 
 // Older installations kept everything in tv.db. Only import public catalogue
 // fields. A legacy profile didn't have credentials to prove its ownership.
@@ -42,15 +44,23 @@ const mergeItems = (current = [], added = []) => [
 ];
 
 export function useTravelData(initial, onLogout) {
-  const [catalog, setCatalog] = saved("catalog", publicCatalog);
+  const [savedCatalog, setSavedCatalog] = saved("catalog", publicCatalog);
+  const [apiCatalog, setApiCatalog] = useState(seed);
+  const catalog = backendEnabled ? apiCatalog : savedCatalog;
+  const setCatalog = backendEnabled ? setApiCatalog : setSavedCatalog;
   const [guest, setGuest] = saved("guest", {}, sessionStorage);
   const [session, setSession] = useState(initial);
+  const [adminTables, setAdminTables] = useState(null);
   const writes = useRef(Promise.resolve());
   const data = session?.data ?? guest;
   const user = session?.data.user;
-  const db = { ...catalog };
+  const remoteSession = !!(backendEnabled && session?.backend && !user?.demo);
+  const db = { ...catalog, ...(remoteSession && user.admin ? adminTables || {} : {}) };
   for (const table of privateTables)
-    db[table] = session?.data[table] ?? seed[table];
+    db[table] =
+      remoteSession && user.admin
+        ? adminTables?.[table] ?? seed[table]
+        : session?.data[table] ?? seed[table];
   const defaults = {
     ...db,
     cart: [],
@@ -76,14 +86,88 @@ export function useTravelData(initial, onLogout) {
     else setGuest(apply);
   }
   function update(table, rows) {
+    if (remoteSession && user.admin) {
+      return api
+        .put("/admin/tables/" + encodeURIComponent(table) + "/", rows)
+        .then(({ data: savedRows }) => {
+          setAdminTables((current) => ({ ...current, [table]: savedRows }));
+          if (!privateTables.includes(table))
+            setCatalog((current) => ({ ...current, [table]: savedRows }));
+          return true;
+        })
+        .catch((error) => {
+          toast.error(
+            error.response?.data?.detail || "Could not save this admin table.",
+          );
+          return false;
+        });
+    }
+
+    if (remoteSession && table === "Bookings") {
+      const previous = session.data.Bookings ?? [];
+      const save = async () => {
+        for (const row of rows) {
+          const old = previous.find((item) => item.id === row.id);
+          if (!old) await api.post("/bookings/", row);
+          else if (old.status !== row.status)
+            await api.patch("/bookings/" + encodeURIComponent(row.id) + "/", {
+              status: row.status,
+            });
+        }
+      };
+      return save()
+        .then(() => {
+          setSession((current) =>
+            current && {
+              ...current,
+              data: { ...current.data, Bookings: rows },
+            },
+          );
+          return true;
+        })
+        .catch((error) => {
+          toast.error(
+            error.response?.data?.detail || "Could not save this booking.",
+          );
+          return false;
+        });
+    }
+
     if (privateTables.includes(table)) {
       if (user) change(table, rows);
     } else if (user?.admin) {
       setCatalog((old) => ({ ...old, [table]: rows }));
     }
+    return Promise.resolve(true);
   }
   useEffect(() => {
     if (!session) return;
+    if (remoteSession) {
+      const persisted = Object.fromEntries(
+        [
+          "cart",
+          "wish",
+          "recent",
+          "coupon",
+          "prefs",
+          "myReviews",
+          "itinerary",
+        ].map((key) => [key, session.data[key] ?? defaults[key]]),
+      );
+      writes.current = writes.current
+        .then(() =>
+          api.put("/account/state/", {
+            ...persisted,
+            user: session.data.user,
+          }),
+        )
+        .catch((error) =>
+          toast.error(
+            error.response?.data?.detail || "Could not sync your account data.",
+          ),
+        );
+      return;
+    }
     // Serialise writes so a slow encryption cannot undo a later cart edit.
     writes.current = writes.current
       .then(() => saveProfile(session, session.data))
@@ -91,6 +175,25 @@ export function useTravelData(initial, onLogout) {
         toast.error("Could not save your changes. Check browser storage."),
       );
   }, [session]);
+
+  useEffect(() => {
+    if (!remoteSession || !user?.admin) {
+      setAdminTables(null);
+      return;
+    }
+    let active = true;
+    api
+      .get("/admin/tables/")
+      .then(({ data: tables }) => active && setAdminTables(tables))
+      .catch((error) =>
+        toast.error(
+          error.response?.data?.detail || "Could not load admin records.",
+        ),
+      );
+    return () => {
+      active = false;
+    };
+  }, [session?.id, remoteSession, user?.admin]);
 
   function startSession(access, remember, pendingWish, fromCart) {
     const merged = { ...access.data };
@@ -106,15 +209,17 @@ export function useTravelData(initial, onLogout) {
       if (fromCart)
         merged.cart = merged.cart?.filter((p) => p.id !== pendingWish.id);
     }
-    rememberSession(access, remember);
-    // Commit auth state with the router's transition to the requested page.
-    startTransition(() => {
-      setGuest({});
-      setSession({ ...access, data: merged });
-    });
+    if (access.backend) rememberBackendSession(remember);
+    else {
+      clearBackendTokens();
+      rememberSession(access, remember);
+    }
+    setGuest({});
+    setSession({ ...access, data: merged });
   }
   function logout() {
     clearSession();
+    clearBackendTokens();
     localStorage.setItem("tv.signout", session.id + ":" + crypto.randomUUID());
     startTransition(() => {
       setSession(null);
@@ -141,7 +246,20 @@ export function useTravelData(initial, onLogout) {
     return () => window.removeEventListener("storage", handleSignout);
   }, [session, onLogout]);
 
-  const getListings = useCallback(() => loadProperties(session), [session]);
+  const getListings = useCallback(
+    () =>
+      remoteSession
+        ? api.get("/properties/").then(({ data: rows }) => rows)
+        : loadProperties(session),
+    [remoteSession, session],
+  );
+  const createListing = useCallback(
+    (listing) =>
+      remoteSession
+        ? api.post("/properties/", listing).then(({ data: row }) => row)
+        : submitProperty(session, listing),
+    [remoteSession, session],
+  );
   return {
     user,
     db,
@@ -164,7 +282,14 @@ export function useTravelData(initial, onLogout) {
     K: (next) => change("coupon", next),
     itinerary: value("itinerary"),
     setItinerary: (next) => change("itinerary", next),
-    submitProperty: (listing) => submitProperty(session, listing),
+    submitProperty: createListing,
     loadProperties: getListings,
+    submitContactQuery: (record) =>
+      remoteSession
+        ? api.post("/contact/", record).then(({ data: row }) => row)
+        : Promise.resolve(update("Contact Queries", [
+            ...(db["Contact Queries"] || []),
+            record,
+          ])),
   };
 }
