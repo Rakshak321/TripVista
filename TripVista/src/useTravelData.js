@@ -195,12 +195,13 @@ export function useTravelData(initial, onLogout) {
     };
   }, [session?.id, remoteSession, user?.admin]);
 
-  function startSession(access, remember, pendingWish, fromCart) {
+  function startSession(access, remember, pendingWish, fromCart, pendingBooking) {
     const merged = { ...access.data };
     if (guest.cart?.length) {
       merged.cart = mergeItems(merged.cart, guest.cart);
       merged.coupon = guest.coupon || "";
     }
+    if (pendingBooking) merged.cart = mergeItems(merged.cart, [pendingBooking]);
     if (guest.recent?.length)
       merged.recent = [...guest.recent, ...(merged.recent || [])].slice(0, 5);
     if (guest.itinerary) merged.itinerary = guest.itinerary;

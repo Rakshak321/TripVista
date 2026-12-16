@@ -15,6 +15,7 @@ import { signInWithGoogle } from "./src/firebaseAuth";
 import { backendEnabled } from "./api";
 import {
   loginBackend,
+  loginFirebaseBackend,
   registerBackend,
   resetBackendPassword,
 } from "./src/backendAuth";
@@ -72,16 +73,26 @@ export function Auth({ initial = "login" }) {
   useEffect(() => {
     if (!googleRedirect) return;
     let active = true;
-    hasAccount(googleRedirect.email)
-      .then((existing) => {
-        if (!active) return;
+    const completeSignIn = async () => {
+      if (backendEnabled) {
+        const access = await loginFirebaseBackend(googleRedirect.idToken);
+        if (active) {
+          login(access, !!googleRedirect.remember);
+          if (!googleRedirect.wish) toast.success("Signed in");
+        }
+        return;
+      }
+      const existing = await hasAccount(googleRedirect.email);
+      if (active) {
         reset();
         setGoogleIdentity({
           email: googleRedirect.email,
           name: googleRedirect.name,
           existing,
         });
-      })
+      }
+    };
+    completeSignIn()
       .catch((error) => {
         if (active)
           setError("root", {
@@ -119,7 +130,7 @@ export function Auth({ initial = "login" }) {
   }
 
   async function beginGoogleSignIn() {
-    if (busy || backendEnabled) return;
+    if (busy) return;
     setBusy(true);
     try {
       const returnTo =
@@ -130,8 +141,16 @@ export function Auth({ initial = "login" }) {
       const identity = await signInWithGoogle({
         returnTo,
         wish: loc.state?.wish,
+        pendingBooking: loc.state?.pendingBooking,
+        remember: !!getValues("remember"),
       });
       if (!identity) return;
+      if (backendEnabled) {
+        const access = await loginFirebaseBackend(identity.idToken);
+        login(access, !!getValues("remember"), false);
+        if (!loc.state?.wish) toast.success("Signed in");
+        return;
+      }
       const existing = await hasAccount(identity.email);
       reset();
       setGoogleIdentity({ ...identity, existing });
@@ -422,7 +441,7 @@ export function Auth({ initial = "login" }) {
                     ? "Reset password"
                     : "Login"}
           </button>
-          {!backendEnabled && !googleIdentity && !forgot && (
+          {!googleIdentity && !forgot && (
             <>
               <div className="auth-divider">
                 <span>or</span>

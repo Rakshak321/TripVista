@@ -61,6 +61,7 @@ api.interceptors.response.use(
       request._retry ||
       request.url?.includes("/auth/login/") ||
       request.url?.includes("/auth/register/") ||
+      request.url?.includes("/auth/firebase/") ||
       request.url?.includes("/auth/token/refresh/")
     )
       throw error;

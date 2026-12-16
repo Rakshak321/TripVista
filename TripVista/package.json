@@ -45,10 +45,10 @@
     "recharts": "^3.11.3",
     "swiper": "^14.5.0",
     "tailwindcss": "^4.3.5",
-    "three": "^0.187.0",
-    "vite": "^8.4.2"
+    "three": "^0.187.0"
   },
   "devDependencies": {
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "vite": "^8.4.4"
   }
 }

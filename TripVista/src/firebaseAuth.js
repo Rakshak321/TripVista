@@ -25,12 +25,13 @@ function firebaseAuth() {
   return getAuth(app);
 }
 
-function googleIdentity(user) {
+async function googleIdentity(user) {
   if (!user.email || !user.emailVerified)
     throw new Error("Google did not provide a verified email address.");
   return {
     email: user.email.toLowerCase(),
     name: user.displayName || user.email.split("@")[0],
+    idToken: await user.getIdToken(),
   };
 }
 
@@ -46,7 +47,7 @@ export async function signInWithGoogle(context) {
 
   try {
     const { user } = await signInWithPopup(auth, provider);
-    return googleIdentity(user);
+    return await googleIdentity(user);
   } catch (error) {
     if (error.code !== "auth/popup-blocked") throw error;
     sessionStorage.setItem(redirectContextKey, JSON.stringify(context || {}));
@@ -73,5 +74,5 @@ export async function restoreGoogleRedirect() {
   sessionStorage.removeItem(redirectContextKey);
   if (!result) return null;
   const context = savedContext ? JSON.parse(savedContext) : {};
-  return { ...googleIdentity(result.user), ...context };
+  return { ...(await googleIdentity(result.user)), ...context };
 }

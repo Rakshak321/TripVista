@@ -9,7 +9,14 @@ const b = await chromium.launch({
   args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
 });
 let p = await b.newPage({ viewport: { width: 1440, height: 950 } });
-await p.addInitScript(() => localStorage.setItem("tv.quality", '"Lite"'));
+await p.addInitScript(() => {
+  if (!sessionStorage.getItem("__tripvistaSmokeInitialized")) {
+    localStorage.clear();
+    sessionStorage.clear();
+    sessionStorage.setItem("__tripvistaSmokeInitialized", "1");
+  }
+  localStorage.setItem("tv.quality", '"Lite"');
+});
 p.on("pageerror", (e) => console.log(e.message));
 p.setDefaultTimeout(24000);
 if (process.env.URL === "https://tripvista.test/") await mount(p);
@@ -25,11 +32,20 @@ await p.screenshot({ path: "checks/mobile.png" });
 const click = (t) => p.getByText(t, { exact: true }).first().click();
 await click("Search flights");
 await click("Select flight");
+const guestCartBeforeBooking = await p.evaluate(() =>
+  JSON.stringify(JSON.parse(sessionStorage.getItem("tv.guest") || "{}").cart || []),
+);
 await click("Book Now");
-await click("Proceed to Checkout");
+await p.getByText("Please log in first to continue booking.").waitFor();
 await p.waitForURL("**/login");
+const guestCartAfterBooking = await p.evaluate(() =>
+  JSON.stringify(JSON.parse(sessionStorage.getItem("tv.guest") || "{}").cart || []),
+);
+if (guestCartAfterBooking !== guestCartBeforeBooking)
+  throw new Error("Book Now added an item to the guest cart before login.");
 await click("Demo Login");
 await p.waitForURL("**/checkout");
+await p.locator("header .cart > b").waitFor();
 await click("Continue");
 for (let [i, v] of ["Demo Guest", "22", "Female", "Indian"].entries())
   await p.locator("fieldset input").nth(i).fill(v);

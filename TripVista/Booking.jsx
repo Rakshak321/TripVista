@@ -205,6 +205,7 @@ function Checkout() {
           created: plus(0),
           items: cart,
           total,
+          coupon,
           method,
           status: "Confirmed",
           travellers: d.people,

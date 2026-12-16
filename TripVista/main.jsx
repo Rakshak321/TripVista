@@ -158,6 +158,9 @@ function App({ initialSession, initialGoogleRedirect }) {
     const state = {
       ...(googleRedirect.returnTo ? { from: googleRedirect.returnTo } : {}),
       ...(googleRedirect.wish ? { wish: googleRedirect.wish } : {}),
+      ...(googleRedirect.pendingBooking
+        ? { pendingBooking: googleRedirect.pendingBooking }
+        : {}),
     };
     nav("/login", {
       replace: true,
@@ -191,7 +194,13 @@ function App({ initialSession, initialGoogleRedirect }) {
     login = (access, remember = false, welcome = false) => {
       const next = loc.state?.from;
       const returning = typeof next === "string" && /^\/(?![\/\\])/.test(next);
-      startSession(access, remember, loc.state?.wish, next === "/cart");
+      startSession(
+        access,
+        remember,
+        loc.state?.wish,
+        next === "/cart",
+        loc.state?.pendingBooking,
+      );
       M(null);
       const profile = access.data.user;
       if (
@@ -220,10 +229,21 @@ function App({ initialSession, initialGoogleRedirect }) {
     },
     add = (p, buy = false, edit) => {
       if (p.start < plus(0)) return toast.error("Choose a future date");
+      if (buy && !user) {
+        toast("Please log in first to continue booking.");
+        nav("/login", {
+          state: { from: "/checkout", pendingBooking: p },
+        });
+        return;
+      }
       C([...cart.filter((x) => x.id !== p.id && x.id !== edit), p]);
       fly(p);
+      if (buy) {
+        toast.success("Cart updated");
+        nav("/checkout");
+        return;
+      }
       toast.success("Cart updated");
-      if (buy) nav("/cart");
     };
   const q =
     loc.pathname === "/results" || loc.pathname.startsWith("/details/")
@@ -600,13 +620,10 @@ loadCatalog(seed)
           return null;
         })
       : await restoreSession();
-    const initialGoogleRedirect =
-      backendEnabled
-        ? null
-        : await restoreGoogleRedirect().catch((error) => {
-            toast.error(error.message);
-            return null;
-          });
+    const initialGoogleRedirect = await restoreGoogleRedirect().catch((error) => {
+      toast.error(error.message);
+      return null;
+    });
     createRoot(document.getElementById("root")).render(
       <HashRouter>
         <App

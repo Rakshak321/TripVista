@@ -65,6 +65,19 @@ export function loginBackend(contact, password) {
   return authenticate("/auth/login/", { contact, password });
 }
 
+export async function loginFirebaseBackend(idToken) {
+  try {
+    const { data } = await api.post(
+      "/auth/firebase/",
+      {},
+      { headers: { Authorization: "Bearer " + idToken } },
+    );
+    return sessionFromTokens(data);
+  } catch (error) {
+    throw apiError(error);
+  }
+}
+
 export async function resetBackendPassword(contact, code, password) {
   try {
     await api.post("/auth/password-reset/", { contact, code, password });
