@@ -1,0 +1,80 @@
+{
+  "cities": [
+    "Goa GOI 6 15.49 73.82",
+    "Manali KUU 1 32.24 77.19",
+    "Kashmir SXR 9 34.08 74.8",
+    "Kerala COK 17 9.93 76.26",
+    "Jaipur JAI 13 26.91 75.78",
+    "Mumbai BOM 15 19.07 72.87",
+    "Delhi DEL 8 28.61 77.21",
+    "Ladakh IXL 10 34.15 77.57",
+    "Ooty CJB 2 11.4 76.7",
+    "Darjeeling IXB 1 27.04 88.26",
+    "Andaman IXZ 11 11.62 92.72",
+    "Shimla SLV 3 31.1 77.17",
+    "Udaipur UDR 5 24.58 73.68",
+    "Rishikesh DED 7 30.08 78.27",
+    "Bali DPS 17 -8.4 115.18",
+    "Dubai DXB 15 25.2 55.27",
+    "Maldives MLE 12 4.17 73.5",
+    "Thailand BKK 6 13.75 100.5",
+    "Singapore SIN 15 1.29 103.85",
+    "Paris CDG 14 48.85 2.35",
+    "Switzerland ZRH 2 47.37 8.54",
+    "Japan HND 16 35.68 139.69",
+    "Bangalore BLR 5 12.97 77.59",
+    "Pune PNQ 17 18.52 73.85",
+    "Chennai MAA 11 13.08 80.27",
+    "Kolkata CCU 8 22.57 88.36",
+    "Hyderabad HYD 5 17.38 78.48",
+    "Ahmedabad AMD 13 23.02 72.57", "Rajasthan JAI 13 26.49 74.55"
+  ],
+  "inventory": [
+    [
+      "IndiGo",
+      "Air India",
+      "Akasa Air",
+      "SpiceJet",
+      "Air India Express",
+      "IndiGo"
+    ],
+    ["The Fern", "Taj Exotica", "Lemon Tree Premier", "Radisson Blu"],
+    ["Palm Grove", "Vista Retreat", "Casa Serena"],
+    ["Escape", "Explorer", "Discovery", "Deluxe"],
+    ["Rajdhani Express", "Shatabdi Express", "Duronto Express"],
+    ["VRL Travels", "Orange Tours", "IntrCity SmartBus", "Neeta Travels"],
+    ["Maruti Swift", "Honda City", "Toyota Innova"],
+    ["Adventure trail", "Sightseeing", "Water sports", "Trekking", "City tour"]
+  ],
+  "reviews": [
+    {
+      "name": "Ananya Rao",
+      "text": "Our Goa hotel was just a short walk from the beach.",
+      "rating": 5
+    },
+    {
+      "name": "Kabir Shah",
+      "text": "We loved the early morning walks in Manali.",
+      "rating": 4
+    },
+    {
+      "name": "Sara Roy",
+      "text": "The sunset cruise was the highlight of Kerala.",
+      "rating": 5
+    }
+  ],
+  "blogs": [
+    {
+      "name": "48 hours in Goa",
+      "text": "Start at Fontainhas with breakfast in Panaji. Spend sunset at Miramar, then reserve your second day for the quiet beaches south of Margao."
+    },
+    {
+      "name": "Manali on a budget",
+      "text": "Take an overnight bus from Delhi, stay near Old Manali and use shared taxis for Solang Valley. Keep a spare day for mountain road delays."
+    },
+    {
+      "name": "A slower side of Kashmir",
+      "text": "On our first morning we took a shikara to the floating market. Go before sunrise and take a warm layer, even in summer."
+    }
+  ]
+}
