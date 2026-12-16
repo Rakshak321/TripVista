@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { LockKeyhole } from "lucide-react";
 import toast from "react-hot-toast";
@@ -53,7 +53,7 @@ function GoogleMark() {
 }
 
 export function Auth({ initial = "login" }) {
-  const { login, loc } = useApp();
+  const { login, loc, googleRedirect, setGoogleRedirect } = useApp();
   const [mode, setMode] = useState(initial);
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -69,6 +69,32 @@ export function Auth({ initial = "login" }) {
     watch,
     formState: { errors },
   } = methods;
+  useEffect(() => {
+    if (!googleRedirect) return;
+    let active = true;
+    hasAccount(googleRedirect.email)
+      .then((existing) => {
+        if (!active) return;
+        reset();
+        setGoogleIdentity({
+          email: googleRedirect.email,
+          name: googleRedirect.name,
+          existing,
+        });
+      })
+      .catch((error) => {
+        if (active)
+          setError("root", {
+            message: error.message || "Could not load this browser account.",
+          });
+      })
+      .finally(() => {
+        if (active) setGoogleRedirect(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [googleRedirect, reset, setError, setGoogleRedirect]);
   const signup = googleIdentity ? !googleIdentity.existing : mode === "signup";
   const forgot = mode === "forgot" && !googleIdentity;
   const normal = mode === "login" && !googleIdentity;
@@ -96,7 +122,16 @@ export function Auth({ initial = "login" }) {
     if (busy || backendEnabled) return;
     setBusy(true);
     try {
-      const identity = await signInWithGoogle();
+      const returnTo =
+        loc.state?.from ||
+        (["/login", "/signup", "/forgot"].includes(loc.pathname)
+          ? null
+          : loc.pathname + loc.search + loc.hash);
+      const identity = await signInWithGoogle({
+        returnTo,
+        wish: loc.state?.wish,
+      });
+      if (!identity) return;
       const existing = await hasAccount(identity.email);
       reset();
       setGoogleIdentity({ ...identity, existing });

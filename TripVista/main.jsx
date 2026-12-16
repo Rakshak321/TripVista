@@ -78,6 +78,7 @@ import "./src/styles/forms.css";
 import { restoreSession } from "./src/accountStore";
 import { useTravelData } from "./src/useTravelData";
 import { restoreBackendSession } from "./src/backendAuth";
+import { restoreGoogleRedirect } from "./src/firebaseAuth";
 const ListProperty = React.lazy(() =>
   import("./Property.jsx").then(({ ListProperty }) => ({
     default: ListProperty,
@@ -116,12 +117,13 @@ function RequireLogin() {
   );
 }
 
-function App({ initialSession }) {
+function App({ initialSession, initialGoogleRedirect }) {
   const daylight = useDaylight();
   const cinematic = useCinematicScene();
   const [intro, show] = useState(() =>
     cinematic.off || location.hash.length > 2 ? null : "full",
   );
+  const [googleRedirect, setGoogleRedirect] = useState(initialGoogleRedirect);
   let [currency, cur] = saved("currency", "INR"),
     [fx, F] = useState(rates),
     [updated, D] = useState("Offline sample rates"),
@@ -151,6 +153,17 @@ function App({ initialSession }) {
     window.scrollTo({ top: 0, behavior: "instant" });
     if (user && loc.state?.welcome) M(<Welcome name={user.name} />);
   }, [loc]);
+  useEffect(() => {
+    if (!googleRedirect) return;
+    const state = {
+      ...(googleRedirect.returnTo ? { from: googleRedirect.returnTo } : {}),
+      ...(googleRedirect.wish ? { wish: googleRedirect.wish } : {}),
+    };
+    nav("/login", {
+      replace: true,
+      state: Object.keys(state).length ? state : null,
+    });
+  }, [googleRedirect, nav]);
   let city = (n) =>
       db.Destinations.find((x) => x.name === n) || {
         name: n,
@@ -251,6 +264,8 @@ function App({ initialSession }) {
             updated,
             lang,
             L,
+            googleRedirect,
+            setGoogleRedirect,
           }}
         >
           {intro && !cinematic.off && (
@@ -585,9 +600,19 @@ loadCatalog(seed)
           return null;
         })
       : await restoreSession();
+    const initialGoogleRedirect =
+      backendEnabled
+        ? null
+        : await restoreGoogleRedirect().catch((error) => {
+            toast.error(error.message);
+            return null;
+          });
     createRoot(document.getElementById("root")).render(
       <HashRouter>
-        <App initialSession={initialSession} />
+        <App
+          initialSession={initialSession}
+          initialGoogleRedirect={initialGoogleRedirect}
+        />
       </HashRouter>,
     );
   });
